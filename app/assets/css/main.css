@@ -19,7 +19,7 @@
 :root {
   --glass-bg: rgba(34, 23, 18, 0.52);
   --glass-blur: 16px;
-  --grid-left: 16%;
+  --grid-left: 290px;
   --grid-right: 88%;
   --grid-line: rgba(255, 255, 255, 0.14);
 }

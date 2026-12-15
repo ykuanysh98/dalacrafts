@@ -131,7 +131,7 @@ onBeforeUnmount(() => {
     <!-- Top-left Brand Logo -->
     <a
       href="#workshop"
-      class="absolute top-6 left-5 z-20 inline-flex items-center gap-2.5 drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)] transition hover:opacity-90 md:top-8 md:left-6 lg:left-8"
+      class="absolute top-6 left-5 z-40 inline-flex items-center gap-2.5 drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)] transition hover:opacity-90 md:top-8 md:left-6 lg:left-8"
       @click="selectRoom(SITE_CONFIG.heroRooms[0].id)"
     >
       <svg
@@ -164,14 +164,14 @@ onBeforeUnmount(() => {
       type="button"
       :aria-expanded="isMobileMenuOpen"
       aria-label="Мәзірді ашу"
-      class="glass-panel absolute top-5 right-5 z-30 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-white transition hover:border-white/70 md:hidden"
+      class="absolute top-5 right-5 z-40 flex h-10 w-10 cursor-pointer items-center justify-center text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] transition hover:opacity-80 md:hidden"
       @click="isMobileMenuOpen = !isMobileMenuOpen"
     >
-      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
         <path
           v-if="!isMobileMenuOpen"
           stroke-linecap="round"
-          d="M4 7h16M4 12h12M4 17h16"
+          d="M4 8h16M8 15h12"
         />
         <path
           v-else
@@ -181,33 +181,34 @@ onBeforeUnmount(() => {
       </svg>
     </button>
 
-    <!-- Mobile Glass Room Switcher -->
+    <!-- Mobile Minimalist Room Switcher -->
     <Transition
       enter-active-class="transition duration-200 ease-out"
-      enter-from-class="opacity-0 -translate-y-2"
-      enter-to-class="opacity-100 translate-y-0"
+      enter-from-class="opacity-0"
+      enter-to-class="opacity-100"
       leave-active-class="transition duration-150 ease-in"
-      leave-from-class="opacity-100 translate-y-0"
-      leave-to-class="opacity-0 -translate-y-2"
+      leave-from-class="opacity-100"
+      leave-to-class="opacity-0"
     >
       <nav
         v-if="isMobileMenuOpen"
         aria-label="Шеберхана бөлмелері"
-        class="glass-panel absolute top-20 right-5 left-5 z-30 rounded-[var(--radius-card)] p-5 md:hidden"
+        class="fixed inset-0 z-30 flex items-center bg-espresso/60 backdrop-blur-md md:hidden"
+        @click.self="isMobileMenuOpen = false"
       >
-        <ul class="space-y-3">
+        <ul class="w-full space-y-5">
           <li v-for="room in SITE_CONFIG.heroRooms" :key="room.id">
             <button
               type="button"
               :aria-pressed="activeRoomId === room.id"
-              class="flex w-full cursor-pointer items-center gap-3 py-1.5 text-left text-sm [text-shadow:0_1px_2px_rgba(0,0,0,0.95),0_0_4px_rgba(0,0,0,0.75)] transition"
-              :class="activeRoomId === room.id ? 'font-semibold text-white' : 'text-white/75 hover:text-white'"
+              class="flex w-full cursor-pointer items-center gap-3 pr-6 text-left text-base tracking-wide [text-shadow:0_1px_2px_rgba(0,0,0,0.95),0_0_4px_rgba(0,0,0,0.75)] transition"
+              :class="activeRoomId === room.id ? 'font-medium text-white' : 'text-white/65 hover:text-white'"
               @click="selectRoom(room.id)"
             >
-              <span class="flex w-10 shrink-0 justify-end">
+              <span class="flex w-12 shrink-0 justify-end">
                 <span
                   class="h-px transition-all duration-300"
-                  :class="activeRoomId === room.id ? 'w-full bg-white' : 'w-4 bg-white/45'"
+                  :class="activeRoomId === room.id ? 'w-full bg-white' : 'w-5 bg-white/40'"
                 />
               </span>
               <span>{{ room.label }}</span>
@@ -231,13 +232,13 @@ onBeforeUnmount(() => {
             :class="activeRoomId === room.id ? 'font-medium text-white' : 'text-white/75 hover:text-white'"
             @click="selectRoom(room.id)"
           >
-            <span class="flex w-11 shrink-0 justify-end lg:w-14">
+            <span class="flex w-12 shrink-0 justify-end">
               <span
                 class="h-px transition-all duration-300"
                 :class="
                   activeRoomId === room.id
                     ? 'w-full bg-white'
-                    : 'w-4 bg-white/45 group-hover:w-7 group-hover:bg-white/85 lg:w-5 lg:group-hover:w-8'
+                    : 'w-5 bg-white/45 group-hover:w-8 group-hover:bg-white/85'
                 "
               />
             </span>

@@ -72,21 +72,21 @@ onBeforeUnmount(() => {
       aria-label="Шеберхана 360° туры"
       class="fixed inset-0 z-50 flex h-dvh w-screen flex-col bg-espresso"
     >
-      <div class="relative flex h-full w-full flex-col overflow-hidden bg-espresso-soft">
+      <div class="relative h-full w-full overflow-hidden bg-espresso-soft">
         <header
-          class="flex items-center justify-between border-b border-glass-border bg-espresso/90 px-5 py-3.5 backdrop-blur-md sm:px-7"
+          class="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between border-b border-white/45 bg-transparent px-5 py-3.5 sm:px-7"
         >
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-3 [text-shadow:0_1px_2px_rgba(0,0,0,0.9),0_0_4px_rgba(0,0,0,0.65)]">
             <span
-              class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-terracotta/50 bg-terracotta/15 text-xs font-semibold text-terracotta"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-terracotta/70 text-xs font-semibold text-terracotta"
             >
               360°
             </span>
             <div>
-              <h2 class="text-sm font-medium tracking-wide text-ivory sm:text-base">
+              <h2 class="text-sm font-medium tracking-wide text-white sm:text-base">
                 {{ roomLabel ? `${roomLabel} — 360° тур` : 'Шеберхана ішіндегі 360° тур' }}
               </h2>
-              <p class="text-xs text-ivory-muted">
+              <p class="text-xs text-white/80">
                 Айналдыру үшін экранды сүйреңіз
               </p>
             </div>
@@ -95,16 +95,16 @@ onBeforeUnmount(() => {
           <button
             type="button"
             aria-label="360° турын жабу"
-            class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-glass-border text-ivory/85 transition hover:border-terracotta hover:text-ivory"
+            class="pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/80 bg-black/35 text-white shadow-[0_2px_10px_rgba(0,0,0,0.65)] transition hover:border-terracotta hover:bg-black/55"
             @click="emit('close')"
           >
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <svg class="h-4 w-4 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
         </header>
 
-        <div class="relative flex-1 bg-espresso-soft">
+        <div class="relative h-full w-full">
           <div ref="viewerContainer" class="h-full w-full" />
 
           <div
@@ -140,4 +140,15 @@ onBeforeUnmount(() => {
     </div>
   </Teleport>
 </template>
+
+<style scoped>
+:deep(.psv-navbar) {
+  background: transparent;
+  border: none;
+}
+
+:deep(.psv-button) {
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9));
+}
+</style>
 
