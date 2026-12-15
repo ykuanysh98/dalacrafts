@@ -11,5 +11,6 @@ useSeoMeta({
 <template>
   <main class="min-h-screen bg-espresso text-ivory">
     <SectionsHeroSection />
+    <SectionsAudienceSection />
   </main>
 </template>

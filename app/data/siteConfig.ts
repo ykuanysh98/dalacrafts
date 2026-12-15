@@ -1,5 +1,5 @@
-export type AudienceId = 'couple' | 'solo' | 'friends' | 'gift'
-export type PackageId = 'couple' | 'solo' | 'friends'
+export type AudienceId = 'couple' | 'solo' | 'friends' | 'family' | 'gift'
+export type PackageId = 'couple' | 'solo' | 'friends' | 'family'
 export type BookingMode = 'self' | 'gift'
 export type TimeSlot = '15:00' | '17:30' | '20:00'
 
@@ -10,6 +10,13 @@ export interface HeroRoom {
   label: string
   video: string
   panorama360: string
+}
+
+export interface AudienceOption {
+  id: AudienceId
+  label: string
+  image: string
+  targetSection: '#packages' | '#booking'
 }
 
 export interface PackageOption {
@@ -49,10 +56,18 @@ export const SITE_CONFIG = {
       panorama360: '/media/hero/studio-360.jpeg',
     },
   ] as const satisfies readonly HeroRoom[],
+  audienceOptions: [
+    { id: 'couple', label: 'Жұбыммен', image: '/media/audience/couple.png', targetSection: '#packages' },
+    { id: 'solo', label: 'Жалғыз', image: '/media/audience/solo.png', targetSection: '#packages' },
+    { id: 'friends', label: 'Достармен', image: '/media/audience/friends.png', targetSection: '#packages' },
+    { id: 'family', label: 'Отбасымен', image: '/media/audience/family.png', targetSection: '#packages' },
+    { id: 'gift', label: 'Сыйлыққа', image: '/media/audience/gift.png', targetSection: '#booking' },
+  ] as const satisfies readonly AudienceOption[],
   packages: {
     couple: { id: 'couple', label: 'Жұптық кеш', price: 25_000 },
     solo: { id: 'solo', label: 'Жеке сеанс', price: 15_000 },
     friends: { id: 'friends', label: 'Достармен', price: 12_000 },
+    family: { id: 'family', label: 'Отбасымен', price: 30_000 },
   } satisfies Record<PackageId, PackageOption>,
   addons: {
     coloredGlaze: { label: 'Түрлі-түсті глазурь', price: 3_000 },
