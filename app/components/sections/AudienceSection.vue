@@ -51,48 +51,85 @@ onBeforeUnmount(() => {
     id="audience"
     ref="sectionRef"
     aria-label="Кіммен келесіз?"
-    class="relative overflow-hidden bg-espresso py-12 sm:py-16"
+    class="relative overflow-hidden border-t border-white/10 bg-espresso py-14 sm:py-20"
   >
-    <div class="mx-auto max-w-6xl px-5 sm:px-8">
-      <div class="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-5">
+    <!-- Soft ambient light behind cards so frosted glass visibly refracts -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_50%,rgba(196,116,72,0.16),transparent_72%)]"
+    />
+
+    <!-- Architectural vertical grid lines above blocks (Desktop >= 768px) -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-y-0 left-[var(--grid-left)] z-20 hidden w-px bg-[var(--grid-line)] md:block"
+    />
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-y-0 left-[var(--grid-right)] z-20 hidden w-px bg-[var(--grid-line)] md:block"
+    />
+
+    <div class="relative z-10 mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12">
+      <div class="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-5 lg:gap-6">
         <div
           v-for="(item, idx) in SITE_CONFIG.audienceOptions"
           :key="item.id"
           :style="{ transitionDelay: `${idx * 85}ms` }"
-          class="transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] last:col-span-2 last:mx-auto last:w-[calc(50%-0.4375rem)] sm:last:w-[calc(50%-0.625rem)] lg:last:col-span-1 lg:last:w-full"
+          class="transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] last:col-span-2 last:mx-auto last:w-[calc(50%-0.5rem)] sm:last:w-[calc(50%-0.625rem)] lg:last:col-span-1 lg:last:w-full"
           :class="isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'"
         >
           <button
             type="button"
             :aria-pressed="state.audience === item.id"
-            class="glass-panel group relative flex h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[var(--radius-card)] px-4 pt-5 pb-4 text-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2.5 hover:border-terracotta/80 hover:shadow-[0_18px_40px_-10px_rgba(196,116,72,0.48)] active:scale-[0.97]"
+            class="group relative flex h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[var(--radius-card)] border px-3 pt-5 pb-5 text-center backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:border-white/35 hover:bg-white/[0.03] active:scale-[0.97]"
             :class="
               state.audience === item.id
-                ? '-translate-y-1.5 border-terracotta shadow-[0_18px_40px_-10px_rgba(196,116,72,0.55)]'
-                : ''
+                ? '-translate-y-2 scale-[1.02] border-terracotta bg-terracotta/[0.08] shadow-[0_0_32px_-4px_rgba(196,116,72,0.65),inset_0_0_24px_rgba(196,116,72,0.16)]'
+                : 'border-white/15 bg-white/[0.015] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
             "
             @click="handleSelect(item)"
           >
-            <!-- Warm terracotta glow behind miniature on hover / active -->
+            <!-- Whisper-light glass edge sheen & active terracotta backlight -->
             <span
               aria-hidden="true"
-              class="pointer-events-none absolute top-4 h-24 w-24 rounded-full bg-terracotta/25 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
-              :class="state.audience === item.id ? 'opacity-100' : 'opacity-0'"
+              class="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[0.05] via-transparent to-transparent"
+            />
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute top-6 h-36 w-36 rounded-full blur-2xl transition-opacity duration-300 group-hover:opacity-100"
+              :class="
+                state.audience === item.id
+                  ? 'bg-terracotta/35 opacity-100'
+                  : 'bg-terracotta/20 opacity-0'
+              "
             />
 
-            <div class="relative flex h-28 w-full items-center justify-center sm:h-32">
+            <div class="relative flex h-36 w-full items-center justify-center sm:h-44 lg:h-48 xl:h-52">
               <img
                 :src="item.image"
                 :alt="item.label"
                 loading="lazy"
                 :style="{ animationDelay: `${idx * 350}ms` }"
-                class="clay-float max-h-full max-w-full object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:scale-110"
+                class="clay-float max-h-full max-w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.55)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:scale-110"
               >
             </div>
 
-            <span class="relative mt-3 text-sm font-medium tracking-wide text-ivory transition-colors duration-300 group-hover:text-white sm:text-base">
-              {{ item.label }}
-            </span>
+            <div class="relative mt-4 flex flex-col items-center gap-2">
+              <span
+                class="text-sm tracking-wide [text-shadow:0_1px_2px_rgba(0,0,0,0.85)] transition-colors duration-300 group-hover:text-white sm:text-base"
+                :class="state.audience === item.id ? 'font-semibold text-white' : 'font-medium text-white/85'"
+              >
+                {{ item.label }}
+              </span>
+              <span
+                class="transition-all duration-300"
+                :class="
+                  state.audience === item.id
+                    ? 'h-[2px] w-14 bg-terracotta shadow-[0_0_10px_#C47448]'
+                    : 'h-px w-5 bg-white/30 group-hover:w-8 group-hover:bg-white/75'
+                "
+              />
+            </div>
           </button>
         </div>
       </div>

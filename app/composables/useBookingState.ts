@@ -9,6 +9,7 @@ import {
 export interface BookingState {
   audience: AudienceId | null
   packageId: PackageId
+  tariffId: string
   mode: BookingMode
   addons: {
     coloredGlaze: boolean
@@ -30,6 +31,7 @@ export function useBookingState() {
   const state = useState<BookingState>('booking-state', () => ({
     audience: null,
     packageId: 'couple',
+    tariffId: SITE_CONFIG.packages.couple.tariffs[0].id,
     mode: 'self',
     addons: {
       coloredGlaze: false,
@@ -40,8 +42,14 @@ export function useBookingState() {
 
   const selectedPackage = computed(() => SITE_CONFIG.packages[state.value.packageId])
 
+  const selectedTariff = computed(
+    () =>
+      selectedPackage.value.tariffs.find((tariff) => tariff.id === state.value.tariffId) ??
+      selectedPackage.value.tariffs[0],
+  )
+
   const totalPrice = computed(() => {
-    let total = selectedPackage.value.price
+    let total = selectedTariff.value.price
     if (state.value.addons.coloredGlaze) total += SITE_CONFIG.addons.coloredGlaze.price
     if (state.value.addons.photoVideo) total += SITE_CONFIG.addons.photoVideo.price
     return total
@@ -49,12 +57,13 @@ export function useBookingState() {
 
   function selectAudience(audience: AudienceId) {
     state.value.audience = audience
-    if (audience === 'gift') {
-      state.value.mode = 'gift'
-      return
-    }
     state.value.packageId = audience
-    state.value.mode = 'self'
+    state.value.tariffId = SITE_CONFIG.packages[audience].tariffs[0].id
+    state.value.mode = audience === 'gift' ? 'gift' : 'self'
+  }
+
+  function selectTariff(tariffId: string) {
+    state.value.tariffId = tariffId
   }
 
   const whatsappMessage = computed(() => {
@@ -65,7 +74,7 @@ export function useBookingState() {
     const addonsText = activeAddons.length > 0 ? activeAddons.join(', ') : 'Жоқ'
     return (
       `Сәлеметсіз бе! ${SITE_CONFIG.brand.name} шеберханасына жазылғым келеді. ` +
-      `Формат: ${selectedPackage.value.label}, ` +
+      `Формат: ${selectedPackage.value.label} (${selectedTariff.value.label}), ` +
       `Режим: ${MODE_LABELS[state.value.mode]}, ` +
       `Қосымша: ${addonsText}, ` +
       `Уақыт: ${state.value.selectedTime}. ` +
@@ -81,10 +90,11 @@ export function useBookingState() {
   return {
     state,
     selectedPackage,
+    selectedTariff,
     totalPrice,
     selectAudience,
+    selectTariff,
     whatsappMessage,
     whatsappUrl,
   }
 }
-

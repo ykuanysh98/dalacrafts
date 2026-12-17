@@ -1,5 +1,5 @@
 export type AudienceId = 'couple' | 'solo' | 'friends' | 'family' | 'gift'
-export type PackageId = 'couple' | 'solo' | 'friends' | 'family'
+export type PackageId = AudienceId
 export type BookingMode = 'self' | 'gift'
 export type TimeSlot = '15:00' | '17:30' | '20:00'
 
@@ -19,10 +19,17 @@ export interface AudienceOption {
   targetSection: '#packages' | '#booking'
 }
 
-export interface PackageOption {
-  id: PackageId
+export interface PackageTariff {
+  id: string
   label: string
   price: number
+  video: string
+}
+
+export interface PackageGroup {
+  id: PackageId
+  label: string
+  tariffs: readonly [PackageTariff, ...PackageTariff[]]
 }
 
 export const SITE_CONFIG = {
@@ -64,11 +71,54 @@ export const SITE_CONFIG = {
     { id: 'gift', label: 'Сыйлыққа', image: '/media/audience/gift.png', targetSection: '#booking' },
   ] as const satisfies readonly AudienceOption[],
   packages: {
-    couple: { id: 'couple', label: 'Жұптық кеш', price: 25_000 },
-    solo: { id: 'solo', label: 'Жеке сеанс', price: 15_000 },
-    friends: { id: 'friends', label: 'Достармен', price: 12_000 },
-    family: { id: 'family', label: 'Отбасымен', price: 30_000 },
-  } satisfies Record<PackageId, PackageOption>,
+    couple: {
+      id: 'couple',
+      label: 'Жұптық кеш',
+      tariffs: [
+        { id: 'couple-standard', label: 'Стандарт', price: 25_000, video: '/media/hero/pottery-wheel.mp4' },
+        { id: 'couple-vip', label: 'VIP', price: 35_000, video: '/media/hero/private-room.mp4' },
+        { id: 'couple-private', label: 'Жеке бөлме', price: 40_000, video: '/media/hero/private-room.mp4' },
+        { id: 'couple-romantic', label: 'Романтикалық кеш', price: 45_000, video: '/media/hero/romantic-room.mp4' },
+      ],
+    },
+    solo: {
+      id: 'solo',
+      label: 'Жеке сеанс',
+      tariffs: [
+        { id: 'solo-standard', label: 'Стандарт', price: 15_000, video: '/media/hero/pottery-wheel.mp4' },
+        { id: 'solo-master', label: 'Шебермен жеке', price: 22_000, video: '/media/hero/private-room.mp4' },
+        { id: 'solo-vip', label: 'VIP сеанс', price: 28_000, video: '/media/hero/romantic-room.mp4' },
+      ],
+    },
+    friends: {
+      id: 'friends',
+      label: 'Достармен',
+      tariffs: [
+        { id: 'friends-standard', label: 'Стандарт', price: 12_000, video: '/media/hero/pottery-wheel.mp4' },
+        { id: 'friends-party', label: 'Кешкі жиын', price: 18_000, video: '/media/hero/private-room.mp4' },
+        { id: 'friends-private', label: 'Жеке бөлме', price: 25_000, video: '/media/hero/romantic-room.mp4' },
+      ],
+    },
+    family: {
+      id: 'family',
+      label: 'Отбасымен',
+      tariffs: [
+        { id: 'family-standard', label: 'Стандарт', price: 30_000, video: '/media/hero/pottery-wheel.mp4' },
+        { id: 'family-private', label: 'Жеке бөлме', price: 38_000, video: '/media/hero/private-room.mp4' },
+        { id: 'family-vip', label: 'VIP отбасылық', price: 48_000, video: '/media/hero/romantic-room.mp4' },
+      ],
+    },
+    gift: {
+      id: 'gift',
+      label: 'Сыйлық сертификаты',
+      tariffs: [
+        { id: 'gift-solo', label: 'Жеке сертификат', price: 15_000, video: '/media/hero/pottery-wheel.mp4' },
+        { id: 'gift-couple', label: 'Жұптық сертификат', price: 25_000, video: '/media/hero/romantic-room.mp4' },
+        { id: 'gift-family', label: 'Отбасылық сертификат', price: 30_000, video: '/media/hero/private-room.mp4' },
+        { id: 'gift-vip', label: 'VIP сертификат', price: 45_000, video: '/media/hero/romantic-room.mp4' },
+      ],
+    },
+  } satisfies Record<PackageId, PackageGroup>,
   addons: {
     coloredGlaze: { label: 'Түрлі-түсті глазурь', price: 3_000 },
     photoVideo: { label: 'Фото/видео түсірілім', price: 0 },
@@ -81,4 +131,3 @@ export const SITE_CONFIG = {
     },
   },
 } as const
-
