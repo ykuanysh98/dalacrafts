@@ -1,14 +1,73 @@
 <script setup lang="ts">
-import { SITE_CONFIG } from '~/data/siteConfig'
+import { SITE_CONFIG, type PackageId } from '~/data/siteConfig'
 
-const { selectedPackage, selectedTariff, selectTariff } = useBookingState()
+const { state, selectedPackage, selectedTariff, selectAudience, selectTariff } = useBookingState()
+
+const groupOrder: readonly PackageId[] = SITE_CONFIG.audienceOptions.map((item) => item.id)
 
 const sectionRef = ref<HTMLElement | null>(null)
 const videoRef = ref<HTMLVideoElement | null>(null)
 const hasEnteredView = ref(false)
 const isInView = ref(false)
+const slideDirection = ref<'next' | 'prev'>('next')
+const infoOpenOverride = ref<boolean | null>(null)
+
+const infoPanelVisibilityClass = computed(() => {
+  if (infoOpenOverride.value === null) return 'hidden md:block'
+  return infoOpenOverride.value ? 'block' : 'hidden'
+})
+
+const infoTriggerVisibilityClass = computed(() => {
+  if (infoOpenOverride.value === null) return 'inline-flex md:hidden'
+  return infoOpenOverride.value ? 'hidden' : 'inline-flex'
+})
 
 let observer: IntersectionObserver | null = null
+let touchStartX = 0
+let touchStartY = 0
+let touchIgnored = false
+
+const activeGroupIndex = computed(() => {
+  const idx = groupOrder.indexOf(state.value.packageId)
+  return idx >= 0 ? idx : 0
+})
+
+function switchGroup(step: -1 | 1) {
+  slideDirection.value = step > 0 ? 'next' : 'prev'
+  const nextIndex = (activeGroupIndex.value + step + groupOrder.length) % groupOrder.length
+  const nextGroupId = groupOrder[nextIndex]
+  if (nextGroupId) selectAudience(nextGroupId)
+}
+
+function onTouchStart(event: TouchEvent) {
+  if (event.touches.length !== 1) {
+    touchIgnored = true
+    return
+  }
+  const targetEl =
+    event.target instanceof Element
+      ? event.target
+      : event.target instanceof Node
+        ? event.target.parentElement
+        : null
+  touchIgnored = Boolean(targetEl?.closest('[role="tablist"], [data-info-panel]'))
+  if (touchIgnored) return
+  const touch = event.touches[0]
+  if (!touch) return
+  touchStartX = touch.clientX
+  touchStartY = touch.clientY
+}
+
+function onTouchEnd(event: TouchEvent) {
+  if (touchIgnored) return
+  const touch = event.changedTouches[0]
+  if (!touch) return
+  const dx = touch.clientX - touchStartX
+  const dy = touch.clientY - touchStartY
+  if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    switchGroup(dx < 0 ? 1 : -1)
+  }
+}
 
 function syncPlayback(target?: HTMLVideoElement | null) {
   const video = target ?? videoRef.value
@@ -64,7 +123,9 @@ onBeforeUnmount(() => {
     id="packages"
     ref="sectionRef"
     aria-label="Пакеттер мен тарифтер"
-    class="relative h-[82vh] min-h-[540px] max-h-[860px] w-full overflow-hidden border-t border-white/10 bg-espresso text-ivory select-none"
+    class="relative z-0 h-[82vh] min-h-[540px] max-h-[860px] w-full overflow-hidden border-t border-white/10 bg-espresso text-ivory select-none"
+    @touchstart.passive="onTouchStart"
+    @touchend.passive="onTouchEnd"
   >
     <!-- Full-bleed package video (lazy-loaded on viewport entry, crossfades per tariff) -->
     <Transition
@@ -89,28 +150,166 @@ onBeforeUnmount(() => {
       />
     </Transition>
 
-    <!-- Subtle bottom vignette strictly behind capsules for crisp contrast -->
+    <!-- Subtle top & bottom vignettes strictly for text/control legibility -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-0 top-0 z-10 h-32 bg-gradient-to-b from-espresso/70 via-espresso/20 to-transparent"
+    />
     <div
       aria-hidden="true"
       class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-44 bg-gradient-to-t from-espresso/80 via-espresso/25 to-transparent"
     />
 
-    <!-- Architectural vertical grid lines continued from Sections 1 & 2 (Desktop >= 768px) -->
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute inset-y-0 left-[var(--grid-left)] z-20 hidden w-px bg-[var(--grid-line)] md:block"
-    />
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute inset-y-0 left-[var(--grid-right)] z-20 hidden w-px bg-[var(--grid-line)] md:block"
-    />
+    <!-- Top Group Switcher (Slider with Prev / Next arrows + swipe) -->
+    <header class="absolute inset-x-0 top-6 z-10 flex flex-col items-center px-4 sm:top-8 sm:px-6">
+      <div class="flex w-full max-w-sm items-center gap-3 sm:max-w-md sm:gap-5">
+        <button
+          type="button"
+          aria-label="Алдыңғы топ"
+          class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-espresso/50 text-white backdrop-blur-md transition hover:border-terracotta hover:bg-espresso/75 sm:h-10 sm:w-10"
+          @click="switchGroup(-1)"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6" />
+          </svg>
+        </button>
+
+        <div class="relative flex min-w-0 flex-1 justify-center overflow-hidden">
+          <Transition
+            mode="out-in"
+            enter-active-class="transition duration-200 ease-out"
+            :enter-from-class="slideDirection === 'next' ? 'translate-x-5 opacity-0' : '-translate-x-5 opacity-0'"
+            enter-to-class="translate-x-0 opacity-100"
+            leave-active-class="transition duration-200 ease-in"
+            leave-from-class="translate-x-0 opacity-100"
+            :leave-to-class="slideDirection === 'next' ? '-translate-x-5 opacity-0' : 'translate-x-5 opacity-0'"
+          >
+            <h2
+              :key="selectedPackage.id"
+              class="font-display truncate text-center text-2xl font-medium tracking-wide text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] sm:text-3xl"
+            >
+              {{ selectedPackage.label }}
+            </h2>
+          </Transition>
+        </div>
+
+        <button
+          type="button"
+          aria-label="Келесі топ"
+          class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-espresso/50 text-white backdrop-blur-md transition hover:border-terracotta hover:bg-espresso/75 sm:h-10 sm:w-10"
+          @click="switchGroup(1)"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Subtle group progress bars -->
+      <div aria-hidden="true" class="mt-2.5 flex items-center gap-1.5">
+        <span
+          v-for="(groupId, idx) in groupOrder"
+          :key="groupId"
+          class="h-[2px] rounded-full transition-all duration-300"
+          :class="idx === activeGroupIndex ? 'w-6 bg-terracotta' : 'w-2 bg-white/35'"
+        />
+      </div>
+    </header>
+
+    <!-- Collapsible Editorial Package Info (desktop >=768px open by default, mobile <768px closed by default) -->
+    <aside
+      data-info-panel
+      aria-label="Таңдалған пакет ақпараты"
+      class="absolute inset-x-4 bottom-24 z-20 max-h-[calc(100%-13.5rem)] overflow-y-auto border-l border-white/35 bg-gradient-to-r from-espresso/80 via-espresso/55 to-espresso/15 py-4 pr-4 pl-5 backdrop-blur-sm sm:bottom-32 sm:max-h-[calc(100%-15.5rem)] md:inset-x-auto md:top-1/2 md:bottom-auto md:left-10 md:max-h-[calc(100%-14rem)] md:w-[340px] md:-translate-y-1/2 md:from-espresso/70 md:via-espresso/40 md:to-transparent md:py-5 md:pr-6 md:pl-6 lg:left-14 lg:w-[370px]"
+      :class="infoPanelVisibilityClass"
+    >
+      <div class="flex items-start justify-between gap-4">
+        <Transition
+          mode="out-in"
+          enter-active-class="transition duration-200 ease-out"
+          enter-from-class="opacity-0 translate-y-1"
+          enter-to-class="opacity-100 translate-y-0"
+          leave-active-class="transition duration-150 ease-in"
+          leave-from-class="opacity-100 translate-y-0"
+          leave-to-class="opacity-0 -translate-y-1"
+        >
+          <div :key="selectedTariff.id" class="min-w-0">
+            <p class="flex items-center gap-2 text-[10px] font-medium tracking-[0.22em] text-white/70 uppercase [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">
+              <span>{{ selectedTariff.duration }}</span>
+              <span aria-hidden="true" class="text-white/35">/</span>
+              <span>{{ selectedTariff.guests }}</span>
+            </p>
+            <h3 class="font-display mt-1.5 text-2xl leading-tight font-normal tracking-wide text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.9)] sm:text-[28px]">
+              {{ selectedTariff.label }}
+            </h3>
+            <p class="mt-0.5 text-xs font-medium tracking-[0.12em] text-terracotta tabular-nums [text-shadow:0_1px_2px_rgba(0,0,0,0.85)]">
+              {{ formatTenge(selectedTariff.price) }}
+            </p>
+          </div>
+        </Transition>
+
+        <button
+          type="button"
+          aria-label="Пакет ақпаратын жабу"
+          class="mt-0.5 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center text-white/65 transition hover:text-white"
+          @click="infoOpenOverride = false"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <Transition
+        mode="out-in"
+        enter-active-class="transition duration-200 ease-out"
+        enter-from-class="opacity-0 translate-y-1"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition duration-150 ease-in"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 -translate-y-1"
+      >
+        <ul
+          :key="selectedTariff.id"
+          class="mt-4 space-y-2.5 text-xs leading-relaxed font-light tracking-wide text-white/90 [text-shadow:0_1px_2px_rgba(0,0,0,0.9)] sm:text-[13px]"
+        >
+          <li
+            v-for="feature in selectedTariff.features"
+            :key="feature"
+            class="flex items-start gap-2.5"
+          >
+            <span
+              aria-hidden="true"
+              class="mt-2 h-px w-3 shrink-0 bg-white/55"
+            />
+            <span>{{ feature }}</span>
+          </li>
+        </ul>
+      </Transition>
+    </aside>
+
+    <!-- Minimal Left-Edge Re-open Trigger (echoes Section 1 architectural dash style) -->
+    <button
+      type="button"
+      data-info-panel
+      aria-label="Пакет бағасы мен ақпаратын ашу"
+      class="group absolute bottom-24 left-0 z-20 cursor-pointer items-center gap-3 py-2 pr-4 text-xs font-medium tracking-[0.14em] text-white/90 uppercase [text-shadow:0_1px_2px_rgba(0,0,0,0.95),0_0_4px_rgba(0,0,0,0.75)] transition hover:text-white sm:bottom-28 md:top-1/2 md:bottom-auto md:-translate-y-1/2"
+      :class="infoTriggerVisibilityClass"
+      @click="infoOpenOverride = true"
+    >
+      <span
+        aria-hidden="true"
+        class="h-px w-8 bg-white/75 transition-all duration-300 group-hover:w-12 group-hover:bg-terracotta"
+      />
+      <span>Бағасы</span>
+    </button>
 
     <!-- Dynamic tariff capsules for the selected audience group -->
-    <div class="absolute inset-x-0 bottom-3 z-30 sm:bottom-5">
+    <div class="absolute inset-x-0 bottom-3 z-10 sm:bottom-5">
       <div
         role="tablist"
         :aria-label="`${selectedPackage.label} пакеттері`"
-        class="flex items-center gap-2.5 overflow-x-auto px-5 py-5 [scrollbar-width:none] sm:gap-3.5 sm:px-8 md:flex-wrap md:justify-center md:overflow-visible [&::-webkit-scrollbar]:hidden"
+        class="flex items-center gap-2 overflow-x-auto px-4 py-5 [scrollbar-width:none] sm:gap-2.5 sm:px-8 md:flex-wrap md:justify-center md:overflow-visible [&::-webkit-scrollbar]:hidden"
       >
         <button
           v-for="tariff in selectedPackage.tariffs"
@@ -118,7 +317,7 @@ onBeforeUnmount(() => {
           type="button"
           role="tab"
           :aria-selected="selectedTariff.id === tariff.id"
-          class="flex shrink-0 cursor-pointer items-center gap-2.5 rounded-full border px-5 py-3 text-sm tracking-wide backdrop-blur-md transition-all duration-300 active:scale-[0.97] sm:px-6 sm:py-3.5"
+          class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] tracking-wide backdrop-blur-md transition-all duration-300 active:scale-[0.97] sm:gap-2 sm:px-4 sm:py-2 sm:text-xs"
           :class="
             selectedTariff.id === tariff.id
               ? 'border-terracotta bg-espresso-soft/75 text-white shadow-[0_0_26px_-4px_rgba(196,116,72,0.7),inset_0_0_18px_rgba(196,116,72,0.18)]'
@@ -136,11 +335,8 @@ onBeforeUnmount(() => {
             "
           />
           <span class="font-medium">{{ tariff.label }}</span>
-          <span aria-hidden="true" class="text-white/40">•</span>
-          <span class="font-medium tabular-nums">{{ formatTenge(tariff.price) }}</span>
         </button>
       </div>
     </div>
   </section>
 </template>
-

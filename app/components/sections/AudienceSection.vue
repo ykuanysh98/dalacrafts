@@ -51,22 +51,12 @@ onBeforeUnmount(() => {
     id="audience"
     ref="sectionRef"
     aria-label="Кіммен келесіз?"
-    class="relative overflow-hidden border-t border-white/10 bg-espresso py-14 sm:py-20"
+    class="relative z-0 overflow-hidden border-t border-white/10 bg-espresso py-14 sm:py-20"
   >
     <!-- Soft ambient light behind cards so frosted glass visibly refracts -->
     <div
       aria-hidden="true"
       class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_50%,rgba(196,116,72,0.16),transparent_72%)]"
-    />
-
-    <!-- Architectural vertical grid lines above blocks (Desktop >= 768px) -->
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute inset-y-0 left-[var(--grid-left)] z-20 hidden w-px bg-[var(--grid-line)] md:block"
-    />
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute inset-y-0 left-[var(--grid-right)] z-20 hidden w-px bg-[var(--grid-line)] md:block"
     />
 
     <div class="relative z-10 mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12">
