@@ -72,7 +72,7 @@ onBeforeUnmount(() => {
           <button
             type="button"
             :aria-pressed="state.audience === item.id"
-            class="group relative flex h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[var(--radius-card)] border px-3 pt-5 pb-5 text-center backdrop-blur-sm transition-[translate,scale,border-color,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-gold/45 hover:bg-white/[0.03] active:scale-[0.98]"
+            class="group relative flex h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[var(--radius-card)] border px-3 pt-5 pb-5 text-center transition-[translate,scale,border-color,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-gold/45 hover:bg-white/[0.03] active:scale-[0.98] md:backdrop-blur-sm"
             :class="
               state.audience === item.id
                 ? '-translate-y-1.5 scale-[1.01] border-gold/80 bg-gold/[0.07] shadow-[0_0_26px_rgba(224,169,116,0.28),inset_0_1px_0_rgba(255,226,188,0.22)]'
@@ -88,12 +88,14 @@ onBeforeUnmount(() => {
             />
             <span
               aria-hidden="true"
-              class="pointer-events-none absolute top-6 h-36 w-36 rounded-full blur-2xl transition-opacity duration-300 group-hover:opacity-100"
-              :class="
-                state.audience === item.id
-                  ? 'bg-gold/22 opacity-100'
-                  : 'bg-gold/14 opacity-0'
-              "
+              class="pointer-events-none absolute top-0 h-48 w-48 rounded-full transition-opacity duration-300 group-hover:opacity-100"
+              :style="{
+                background:
+                  state.audience === item.id
+                    ? 'radial-gradient(circle, rgba(224, 169, 116, 0.22) 0%, transparent 70%)'
+                    : 'radial-gradient(circle, rgba(224, 169, 116, 0.14) 0%, transparent 70%)',
+              }"
+              :class="state.audience === item.id ? 'opacity-100' : 'opacity-0'"
             />
 
             <div class="relative flex h-36 w-full items-center justify-center sm:h-44 lg:h-48 xl:h-52">
@@ -130,8 +132,10 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.clay-float {
-  animation: clayFloat 4.8s ease-in-out infinite;
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .clay-float {
+    animation: clayFloat 4.8s ease-in-out infinite;
+  }
 }
 
 @keyframes clayFloat {

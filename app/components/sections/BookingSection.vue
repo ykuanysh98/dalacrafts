@@ -375,7 +375,7 @@ onBeforeUnmount(() => {
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.14fr)] lg:items-start lg:gap-7">
         <!-- LEFT PANEL: Format Selector, Gift Toggle, Smooth Inline Included Features & Add-ons -->
         <div
-          class="relative flex flex-col justify-between rounded-[24px] border border-white/18 bg-[#1E140F]/68 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,220,180,0.16)] backdrop-blur-xl sm:p-7"
+          class="relative flex flex-col justify-between rounded-[24px] border border-white/18 bg-[#1E140F]/88 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,220,180,0.16)] sm:p-7 md:bg-[#1E140F]/68 md:backdrop-blur-xl"
           :class="dropdownOpen ? 'z-30' : 'z-20'"
         >
           <div
@@ -643,7 +643,7 @@ onBeforeUnmount(() => {
 
         <!-- RIGHT PANEL: Interactive Calendar Picker, Horizontal Date Slider, Time Slots & Register CTA -->
         <div
-          class="relative flex flex-col justify-between rounded-[24px] border border-white/18 bg-[#1E140F]/68 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,220,180,0.16)] backdrop-blur-xl sm:p-7"
+          class="relative flex flex-col justify-between rounded-[24px] border border-white/18 bg-[#1E140F]/88 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,220,180,0.16)] sm:p-7 md:bg-[#1E140F]/68 md:backdrop-blur-xl"
           :class="calendarPickerOpen ? 'z-30' : 'z-10'"
         >
           <div

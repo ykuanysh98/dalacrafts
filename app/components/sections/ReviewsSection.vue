@@ -746,7 +746,7 @@ onBeforeUnmount(() => {
           :href="card.href"
           :target="card.href ? '_blank' : undefined"
           :rel="card.href ? 'noopener noreferrer' : undefined"
-          class="flex w-full items-center rounded-2xl border border-white/18 bg-[#2A1F1A]/62 py-3.5 shadow-[0_12px_30px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-md sm:w-auto"
+          class="flex w-full items-center rounded-2xl border border-white/18 bg-[#2A1F1A]/86 py-3.5 shadow-[0_12px_30px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.1)] sm:w-auto md:bg-[#2A1F1A]/62 md:backdrop-blur-md"
           :class="[
             card.href
               ? 'transition-[border-color,background-color] duration-200 hover:border-white/35 hover:bg-[#342620]/75'
