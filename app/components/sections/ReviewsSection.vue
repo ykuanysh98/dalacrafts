@@ -40,6 +40,8 @@ let activeAudio: HTMLAudioElement | null = null
 let activeAudioReviewId: string | null = null
 let unregisterMedia: (() => void) | null = null
 let playbackToken = 0
+let isSliderDragging = false
+let isSliderTransitioning = false
 
 const hasMultipleSlides = reviews.length > 1
 const isFirstSlide = computed(() => activeIndex.value <= 0)
@@ -175,12 +177,34 @@ async function toggleAudio(review: AudioReviewItem, slideIdx: number) {
   }
 }
 
+function sharpenActiveSlide(swiper: SwiperClass) {
+  if (swiper.destroyed || isSliderDragging || isSliderTransitioning || swiper.animating) return
+  if (swiper.wrapperEl) {
+    swiper.wrapperEl.style.transform = `translate3d(${Math.round(swiper.translate)}px, 0px, 0px)`
+  }
+  const activeSlide = swiper.slides[swiper.activeIndex]
+  if (!activeSlide) return
+  const center = -swiper.translate + swiper.width / 2
+  const slideSize = swiper.slidesSizesGrid[swiper.activeIndex] || activeSlide.offsetWidth || 1
+  const slideOffset = (activeSlide as HTMLElement & { swiperSlideOffset?: number }).swiperSlideOffset ?? 0
+  if (Math.abs((center - slideOffset - slideSize / 2) / slideSize) >= 0.02) return
+  activeSlide.style.transform = 'none'
+  activeSlide.style.transformStyle = 'flat'
+}
+
 function syncSlideDepthStyles(swiper: SwiperClass) {
+  if (swiper.wrapperEl) {
+    swiper.wrapperEl.style.transform = `translate3d(${Math.round(swiper.translate)}px, 0px, 0px)`
+  }
   const center = -swiper.translate + swiper.width / 2
   swiper.slides.forEach((slideEl, i) => {
     const slideSize = swiper.slidesSizesGrid[i] || slideEl.offsetWidth || 1
     const slideOffset = (slideEl as HTMLElement & { swiperSlideOffset?: number }).swiperSlideOffset ?? 0
     const absP = Math.abs((center - slideOffset - slideSize / 2) / slideSize)
+
+    if (absP >= 0.005 && slideEl.style.transformStyle === 'flat') {
+      slideEl.style.transformStyle = ''
+    }
 
     let opacity = 0
     if (absP <= 1) opacity = 1 - absP * 0.1
@@ -205,6 +229,42 @@ function syncSlideDepthStyles(swiper: SwiperClass) {
       scrim.style.backgroundColor = `rgba(28, 18, 14, ${scrimAlpha.toFixed(3)})`
     }
   })
+
+  if (!isSliderDragging && !isSliderTransitioning && !swiper.animating) {
+    sharpenActiveSlide(swiper)
+  }
+}
+
+function restoreSlide3d(swiper: SwiperClass) {
+  swiper.slides.forEach((slideEl) => {
+    if (slideEl.style.transformStyle === 'flat') {
+      slideEl.style.transformStyle = ''
+    }
+  })
+}
+
+function handleSliderFirstMove(swiper: SwiperClass) {
+  isSliderDragging = true
+  isSliderTransitioning = false
+  restoreSlide3d(swiper)
+}
+
+function handleTransitionStart(swiper: SwiperClass) {
+  isSliderTransitioning = true
+  restoreSlide3d(swiper)
+}
+
+function handleTransitionEnd(swiper: SwiperClass) {
+  isSliderTransitioning = false
+  sharpenActiveSlide(swiper)
+}
+
+function handleTouchEnd(swiper: SwiperClass) {
+  queueMicrotask(() => {
+    if (swiper !== swiperInstance) return
+    isSliderDragging = false
+    sharpenActiveSlide(swiper)
+  })
 }
 
 function syncSlideDepthTransition(swiper: SwiperClass, duration: number) {
@@ -220,8 +280,15 @@ function syncSlideDepthTransition(swiper: SwiperClass, duration: number) {
 function onSwiper(instance: SwiperClass) {
   swiperInstance = instance
   activeIndex.value = instance.activeIndex
+  isSliderDragging = false
+  isSliderTransitioning = false
   instance.on('setTranslate', syncSlideDepthStyles)
   instance.on('setTransition', syncSlideDepthTransition)
+  instance.on('sliderFirstMove', handleSliderFirstMove)
+  instance.on('transitionStart', handleTransitionStart)
+  instance.on('transitionEnd', handleTransitionEnd)
+  instance.on('touchEnd', handleTouchEnd)
+  instance.on('resize', sharpenActiveSlide)
   syncSlideDepthStyles(instance)
 }
 
@@ -276,8 +343,15 @@ onBeforeUnmount(() => {
   if (swiperInstance) {
     swiperInstance.off('setTranslate', syncSlideDepthStyles)
     swiperInstance.off('setTransition', syncSlideDepthTransition)
+    swiperInstance.off('sliderFirstMove', handleSliderFirstMove)
+    swiperInstance.off('transitionStart', handleTransitionStart)
+    swiperInstance.off('transitionEnd', handleTransitionEnd)
+    swiperInstance.off('touchEnd', handleTouchEnd)
+    swiperInstance.off('resize', sharpenActiveSlide)
     swiperInstance = null
   }
+  isSliderDragging = false
+  isSliderTransitioning = false
 })
 </script>
 
@@ -311,6 +385,7 @@ onBeforeUnmount(() => {
           :initial-slide="initialSlideIndex"
           slides-per-view="auto"
           :centered-slides="true"
+          :round-lengths="true"
           :speed="reducedMotion ? 0 : 480"
           :threshold="8"
           :long-swipes-ratio="0.25"
