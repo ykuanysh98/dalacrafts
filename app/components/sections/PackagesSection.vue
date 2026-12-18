@@ -132,7 +132,7 @@ onBeforeUnmount(() => {
     id="packages"
     ref="sectionRef"
     aria-label="Пакеттер мен тарифтер"
-    class="relative z-0 h-[82vh] min-h-[540px] max-h-[860px] w-full overflow-hidden border-t border-white/10 bg-espresso text-ivory select-none"
+    class="relative z-0 h-[82svh] min-h-[540px] max-h-[860px] w-full overflow-hidden border-t border-white/10 bg-espresso text-ivory select-none"
     @touchstart.passive="onTouchStart"
     @touchend.passive="onTouchEnd"
   >
@@ -229,7 +229,7 @@ onBeforeUnmount(() => {
     <aside
       data-info-panel
       aria-label="Таңдалған пакет ақпараты"
-      class="absolute inset-x-4 bottom-24 z-20 max-h-[calc(100%-13.5rem)] overflow-y-auto border-l border-white/35 bg-gradient-to-r from-espresso/80 via-espresso/55 to-espresso/15 py-4 pr-4 pl-5 backdrop-blur-sm [scrollbar-width:none] sm:bottom-32 sm:max-h-[calc(100%-15.5rem)] md:inset-x-auto md:top-1/2 md:bottom-auto md:left-10 md:h-auto md:max-h-[calc(100%-11rem)] md:w-auto md:min-w-[320px] md:max-w-[calc(50%-2.5rem)] md:-translate-y-1/2 md:from-espresso/70 md:via-espresso/40 md:to-transparent md:py-5 md:pr-6 md:pl-6 lg:left-14 lg:max-w-[calc(50%-3.5rem)] [&::-webkit-scrollbar]:hidden"
+      class="absolute inset-x-4 bottom-24 z-20 max-h-[calc(100%-13.5rem)] overflow-y-auto border-l border-white/35 bg-gradient-to-r from-espresso/90 via-espresso/75 to-espresso/30 py-4 pr-4 pl-5 [scrollbar-width:none] sm:bottom-32 sm:max-h-[calc(100%-15.5rem)] md:inset-x-auto md:top-1/2 md:bottom-auto md:left-10 md:h-auto md:max-h-[calc(100%-11rem)] md:w-auto md:min-w-[320px] md:max-w-[calc(50%-2.5rem)] md:-translate-y-1/2 md:from-espresso/70 md:via-espresso/40 md:to-transparent md:py-5 md:pr-6 md:pl-6 md:backdrop-blur-sm lg:left-14 lg:max-w-[calc(50%-3.5rem)] [&::-webkit-scrollbar]:hidden"
       :class="infoPanelVisibilityClass"
     >
       <div class="flex items-start justify-between gap-4">

@@ -28,8 +28,11 @@ const hasEnteredView = ref(false)
 const isDragging = ref(false)
 
 let observer: IntersectionObserver | null = null
+let videoObserver: IntersectionObserver | null = null
+let resizeObserver: ResizeObserver | null = null
 let rafId: number | null = null
 let touchResumeTimer: ReturnType<typeof setTimeout> | null = null
+const visibleVideos = new Set<HTMLVideoElement>()
 
 let isInView = false
 let isHovered = false
@@ -37,6 +40,7 @@ let isTouching = false
 let reducedMotion = false
 let lastFrameTime = 0
 let virtualScroll = 0
+let cachedLoopWidth = 0
 
 let activePointerId: number | null = null
 let dragStartX = 0
@@ -49,8 +53,9 @@ function setFirstSetRef(el: Element | ComponentPublicInstance | null, copyIndex:
 }
 
 function syncVideoElement(video: HTMLVideoElement) {
-  if (reducedMotion || !isInView) {
-    video.pause()
+  const canPlay = isInView && !reducedMotion && (!videoObserver || visibleVideos.has(video))
+  if (!canPlay) {
+    if (!video.paused) video.pause()
     return
   }
   if (video.paused) {
@@ -64,8 +69,12 @@ function syncGalleryVideos() {
   videos.forEach(syncVideoElement)
 }
 
+function updateLoopWidth() {
+  cachedLoopWidth = firstSetRef.value ? firstSetRef.value.offsetWidth + SEAM_PX : 0
+}
+
 function getLoopWidth(): number {
-  return firstSetRef.value ? firstSetRef.value.offsetWidth + SEAM_PX : 0
+  return cachedLoopWidth
 }
 
 function wrapScroll(value: number, loopWidth: number): number {
@@ -214,6 +223,12 @@ function onScroll() {
 
 onMounted(() => {
   reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  updateLoopWidth()
+
+  if ('ResizeObserver' in window && firstSetRef.value) {
+    resizeObserver = new ResizeObserver(updateLoopWidth)
+    resizeObserver.observe(firstSetRef.value)
+  }
 
   if (!('IntersectionObserver' in window) || !sectionRef.value) {
     hasEnteredView.value = true
@@ -221,6 +236,27 @@ onMounted(() => {
     startLoopIfAllowed()
     nextTick(syncGalleryVideos)
     return
+  }
+
+  if (trackRef.value) {
+    videoObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const video = entry.target as HTMLVideoElement
+          if (entry.isIntersecting) {
+            visibleVideos.add(video)
+          } else {
+            visibleVideos.delete(video)
+          }
+          syncVideoElement(video)
+        }
+      },
+      { root: trackRef.value, rootMargin: '0px 240px', threshold: 0.01 },
+    )
+
+    sectionRef.value.querySelectorAll('video').forEach((video) => {
+      videoObserver?.observe(video)
+    })
   }
 
   observer = new IntersectionObserver(
@@ -247,6 +283,11 @@ onBeforeUnmount(() => {
   syncGalleryVideos()
   observer?.disconnect()
   observer = null
+  videoObserver?.disconnect()
+  videoObserver = null
+  visibleVideos.clear()
+  resizeObserver?.disconnect()
+  resizeObserver = null
   if (touchResumeTimer) {
     clearTimeout(touchResumeTimer)
     touchResumeTimer = null
@@ -313,7 +354,7 @@ onBeforeUnmount(() => {
                 muted
                 loop
                 playsinline
-                preload="metadata"
+                preload="none"
                 class="h-full w-full object-cover"
                 @loadeddata="syncVideoElement($event.currentTarget as HTMLVideoElement)"
               />

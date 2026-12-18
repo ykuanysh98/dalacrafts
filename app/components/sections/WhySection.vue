@@ -245,11 +245,11 @@ onBeforeUnmount(() => {
           :class="isVisible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
         >
           <article
-            class="group relative flex h-full flex-col overflow-hidden rounded-[20px] border p-5 backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-300 hover:border-gold/45 hover:bg-[#241812]/72 hover:shadow-[0_22px_54px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,226,188,0.2)] sm:p-5.5"
+            class="group relative flex h-full flex-col overflow-hidden rounded-[20px] border p-5 transition-[border-color,background-color,box-shadow] duration-300 hover:border-gold/45 hover:bg-[#241812]/72 hover:shadow-[0_22px_54px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,226,188,0.2)] sm:p-5.5 md:backdrop-blur-md"
             :class="
               idx === activePillarIndex
-                ? 'border-gold/65 bg-[#261913]/78 shadow-[0_0_26px_rgba(224,169,116,0.22),inset_0_1px_0_rgba(255,226,188,0.22)]'
-                : 'border-white/14 bg-[#1E140F]/62 shadow-[0_18px_46px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,220,180,0.12)]'
+                ? 'border-gold/65 bg-[#261913]/92 shadow-[0_0_26px_rgba(224,169,116,0.22),inset_0_1px_0_rgba(255,226,188,0.22)] md:bg-[#261913]/78'
+                : 'border-white/14 bg-[#1E140F]/86 shadow-[0_18px_46px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,220,180,0.12)] md:bg-[#1E140F]/62'
             "
           >
             <!-- Top champagne-gold specular sheen -->

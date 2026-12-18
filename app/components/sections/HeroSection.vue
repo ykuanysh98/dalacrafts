@@ -10,6 +10,7 @@ const heroMedia = SITE_CONFIG.media.hero
 
 const { register, activate, deactivate, isActive } = useMediaController()
 
+const sectionRef = ref<HTMLElement | null>(null)
 const videoRef = ref<HTMLVideoElement | null>(null)
 const asmrAudioRef = ref<HTMLAudioElement | null>(null)
 
@@ -32,6 +33,8 @@ const soundBars = [
 ] as const
 
 let unregisterMedia: (() => void) | null = null
+let observer: IntersectionObserver | null = null
+let isHeroInView = true
 
 function stopAsmrElement() {
   asmrAudioRef.value?.pause()
@@ -55,10 +58,10 @@ async function toggleAsmr() {
   }
 }
 
-function handleVideoLoaded(target?: HTMLVideoElement | null) {
+function syncHeroVideo(target?: HTMLVideoElement | null) {
   const video = target ?? videoRef.value
   if (!video) return
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!isHeroInView || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     video.pause()
   } else if (video.paused) {
     video.play().catch(() => {})
@@ -77,8 +80,20 @@ function onEscape(event: KeyboardEvent) {
 onMounted(() => {
   unregisterMedia = register(ASMR_MEDIA_ID, stopAsmrElement)
   window.addEventListener('keydown', onEscape)
+
+  if ('IntersectionObserver' in window && sectionRef.value) {
+    observer = new IntersectionObserver(
+      (entries) => {
+        isHeroInView = entries.some((entry) => entry.isIntersecting)
+        syncHeroVideo()
+      },
+      { threshold: 0.05 },
+    )
+    observer.observe(sectionRef.value)
+  }
+
   if (videoRef.value && videoRef.value.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-    handleVideoLoaded(videoRef.value)
+    syncHeroVideo(videoRef.value)
   }
 })
 
@@ -86,13 +101,17 @@ onBeforeUnmount(() => {
   unregisterMedia?.()
   stopAsmrElement()
   window.removeEventListener('keydown', onEscape)
+  observer?.disconnect()
+  observer = null
+  videoRef.value?.pause()
 })
 </script>
 
 <template>
   <section
     id="workshop"
-    class="relative h-dvh min-h-[640px] w-full overflow-hidden bg-espresso text-ivory select-none"
+    ref="sectionRef"
+    class="relative h-svh min-h-[640px] w-full overflow-hidden bg-espresso text-ivory select-none"
   >
     <!-- Full-bleed background video (crossfades smoothly when switching rooms) -->
     <Transition
@@ -114,7 +133,7 @@ onBeforeUnmount(() => {
         playsinline
         preload="metadata"
         class="absolute inset-0 h-full w-full object-cover"
-        @loadeddata="handleVideoLoaded($event.currentTarget as HTMLVideoElement)"
+        @loadeddata="syncHeroVideo($event.currentTarget as HTMLVideoElement)"
       />
     </Transition>
 
