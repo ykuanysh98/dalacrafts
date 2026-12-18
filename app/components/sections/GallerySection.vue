@@ -258,30 +258,15 @@ onBeforeUnmount(() => {
   <section
     id="gallery"
     ref="sectionRef"
-    aria-labelledby="gallery-heading"
-    class="relative z-0 overflow-hidden border-t border-white/10 bg-espresso pt-14 pb-12 select-none sm:pt-20 sm:pb-16"
+    aria-label="Галерея"
+    class="relative z-0 overflow-hidden border-t border-white/10 bg-espresso py-10 select-none sm:py-14"
   >
-    <!-- Soft warm ambient light to ease the visual transition from the Packages video -->
+    <!-- Soft warm ambient light to ease the visual transition into the mosaic -->
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_60%_100%_at_50%_0%,rgba(196,116,72,0.12),transparent_75%)]"
+      class="pointer-events-none absolute inset-x-0 top-0 h-44"
+      style="background: radial-gradient(ellipse 60% 100% at 50% 0%, rgba(224, 169, 116, 0.11), transparent 75%)"
     />
-
-    <!-- Minimalist editorial header band (breathing space between video & mosaic) -->
-    <header class="relative mx-auto mb-7 max-w-[1440px] px-5 sm:mb-9 sm:px-8 lg:px-12">
-      <div class="flex items-center gap-3">
-        <span aria-hidden="true" class="h-px w-8 bg-terracotta/80" />
-        <p class="text-[10px] font-medium tracking-[0.28em] text-ivory-muted uppercase">
-          Галерея
-        </p>
-      </div>
-      <h2
-        id="gallery-heading"
-        class="font-display mt-2 text-3xl font-normal tracking-wide text-ivory sm:text-4xl"
-      >
-        Шеберхана естеліктері
-      </h2>
-    </header>
 
     <div
       ref="trackRef"

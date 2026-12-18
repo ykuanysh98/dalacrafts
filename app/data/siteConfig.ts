@@ -1,7 +1,22 @@
 export type AudienceId = 'couple' | 'solo' | 'friends' | 'family' | 'gift'
 export type PackageId = AudienceId
 export type BookingMode = 'self' | 'gift'
-export type TimeSlot = '15:00' | '17:30' | '20:00'
+export type TimeSlot = '12:00' | '14:00' | '16:30' | '19:30'
+export type BookingAddonId = 'coloredGlaze' | 'photoVideo' | 'romanticTable'
+
+export interface BookingAddon {
+  id: BookingAddonId
+  label: string
+  price: number
+}
+
+export interface TariffFeature {
+  id: string
+  label: string
+  required: boolean
+  priceDelta: number
+  defaultChecked: boolean
+}
 
 export type HeroRoomId = 'main-hall' | 'private-room' | 'romantic-room'
 
@@ -26,13 +41,23 @@ export interface PackageTariff {
   video: string
   duration: string
   guests: string
-  features: readonly string[]
+  features: readonly TariffFeature[]
 }
 
 export interface PackageGroup {
   id: PackageId
   label: string
   tariffs: readonly [PackageTariff, ...PackageTariff[]]
+}
+
+export type WhyPillarIcon = 'clay' | 'master' | 'mug' | 'apron' | 'emotion' | 'gift'
+
+export interface WhyPillarItem {
+  id: string
+  number: string
+  icon: WhyPillarIcon
+  title: string
+  description: string
 }
 
 export type GalleryClusterLayout =
@@ -111,16 +136,62 @@ export type ReviewItem =
   | WhatsAppReviewItem
   | TwoGisReviewItem
 
-export type SocialPlatformId = '2gis' | 'instagram' | 'tiktok'
+export type SocialPlatformId = 'instagram' | 'tiktok' | '2gis' | 'google' | 'guests'
 
 export interface SocialTrustCard {
   id: SocialPlatformId
+  eyebrow?: string
   title: string
   subtitle: string
-  ctaLabel: string
-  href: string
-  highlight?: boolean
+  verified?: boolean
+  starRating?: boolean
+  href?: string
 }
+
+const WHY_PILLARS: readonly WhyPillarItem[] = [
+  {
+    id: 'antistress',
+    number: '01',
+    icon: 'clay',
+    title: 'Антистресс және детокс',
+    description: 'Қолыңыз дымқыл сазға тиген сәтте телефон да, шаршау да ұмытылады.',
+  },
+  {
+    id: 'master-support',
+    number: '02',
+    icon: 'master',
+    title: 'Өз идеяңыз — шебер қолдауы',
+    description: 'Кружка, ваза не Pinterest-тегі үлгі: не жасасаңыз да шебер қасыңызда демейді.',
+  },
+  {
+    id: 'durable-ware',
+    number: '03',
+    icon: 'mug',
+    title: 'Күнде қолданатын берік ыдыс',
+    description: 'Пеште 2 рет күйдіріліп, тамаққа қауіпсіз мөлдір глазурьмен қапталады.',
+  },
+  {
+    id: 'clean-carefree',
+    number: '04',
+    icon: 'apron',
+    title: 'Киімге қауіпсіз, әбігерсіз',
+    description: 'Табиғи саз оңай жуылады. Алжапқыш, құралдар мен ыстық шай — бәрі бізден.',
+  },
+  {
+    id: 'beyond-routine',
+    number: '05',
+    icon: 'emotion',
+    title: 'Қалыпты демалыстан бөлек',
+    description: 'Жұбыңызбен не достарыңызбен кафе-киноның орнына тірі эмоция мен ортақ іс.',
+  },
+  {
+    id: 'aesthetics-gift',
+    number: '06',
+    icon: 'gift',
+    title: 'Эстетика және сыйлық қорабы',
+    description: 'Жылы жарық, тыныш музыка. Дайын бұйымды әдемі қорапта береміз не жеткіземіз.',
+  },
+]
 
 const GALLERY_CLUSTERS: readonly GalleryCluster[] = [
   {
@@ -370,26 +441,39 @@ const REVIEW_ITEMS: readonly ReviewItem[] = [
 
 const SOCIAL_TRUST_CARDS: readonly SocialTrustCard[] = [
   {
-    id: '2gis',
-    title: '2GIS: DALACRAFTS',
-    subtitle: '4.9 ★ • 640+ пікір',
-    ctaLabel: 'Пікір қалдыру',
-    href: 'https://2gis.kz/almaty',
-  },
-  {
     id: 'instagram',
-    title: 'Instagram',
-    subtitle: '@dalacrafts • 18.4K жазылушы',
-    ctaLabel: 'Жазылу',
+    eyebrow: '@dalacrafts',
+    title: '120 000+ оқырман',
+    subtitle: '10K+ белгілер • Тірі Reels',
+    verified: true,
     href: 'https://instagram.com/dalacrafts',
-    highlight: true,
   },
   {
     id: 'tiktok',
-    title: 'TikTok',
-    subtitle: '@dalacrafts.studio • 24.5K жазылушы',
-    ctaLabel: 'Көру',
-    href: 'https://tiktok.com/@dalacrafts.studio',
+    eyebrow: '@dalacrafts',
+    title: '85 000+ оқырман',
+    subtitle: '1.4M+ лайк • Трендтік видеолар',
+    verified: true,
+    href: 'https://tiktok.com/@dalacrafts',
+  },
+  {
+    id: '2gis',
+    title: '2GIS • 4.9',
+    subtitle: '640+ шынайы пікір',
+    starRating: true,
+    href: 'https://2gis.kz/almaty',
+  },
+  {
+    id: 'google',
+    title: 'Google • 4.9',
+    subtitle: '320+ пікір',
+    starRating: true,
+    href: 'https://maps.google.com/?q=DALACRAFTS+Almaty',
+  },
+  {
+    id: 'guests',
+    title: '10 000+',
+    subtitle: 'бақытты қонақ',
   },
 ]
 
@@ -402,7 +486,11 @@ export const SITE_CONFIG = {
   },
   contacts: {
     whatsappPhone: '77000000000',
+    instagramUrl: 'https://instagram.com/dalacrafts',
+    tiktokUrl: 'https://tiktok.com/@dalacrafts',
     kaspiQrUrl: '',
+    kaspiQrImage: '',
+    workingHours: 'Күн сайын 10:00–22:00',
   },
   heroRooms: [
     {
@@ -444,9 +532,10 @@ export const SITE_CONFIG = {
           duration: '90 мин',
           guests: '2 адам',
           features: [
-            'Қыш дөңгелегінде 2 бұйым жасау',
-            'Шебердің толық сүйемелдеуі және барлық материал',
-            'Пеште күйдіру және мөлдір базалық глазурь',
+            { id: 'cs-wheel', label: 'Қыш дөңгелегінде 2 бұйым жасау', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'cs-master', label: 'Шебердің сүйемелдеуі, материал және күйдіру', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'cs-tea', label: 'Жылы шай мен тәттілер үстелі', required: false, priceDelta: 2_000, defaultChecked: true },
+            { id: 'cs-extra-item', label: 'Қосымша 1 бұйым жасау және күйдіру', required: false, priceDelta: 4_000, defaultChecked: false },
           ],
         },
         {
@@ -457,9 +546,10 @@ export const SITE_CONFIG = {
           duration: '120 мин',
           guests: '2 адам',
           features: [
-            'Қыш дөңгелегі + қолмен илеу (4 бұйымға дейін)',
-            'Түрлі-түсті глазурьмен бояу сеансы кіреді',
-            'Шай, тәттілер және естелік фото-сәттер',
+            { id: 'cv-wheel', label: 'Қыш дөңгелегі + қолмен илеу (4 бұйымға дейін)', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'cv-kiln', label: 'Екі реттік пеште күйдіру және барлық материал', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'cv-angob', label: 'Ангобпен авторлық өрнектеу сеансы', required: false, priceDelta: 3_000, defaultChecked: true },
+            { id: 'cv-treats', label: 'Авторлық шай мен десерттер дастарқаны', required: false, priceDelta: 4_000, defaultChecked: true },
           ],
         },
         {
@@ -470,9 +560,10 @@ export const SITE_CONFIG = {
           duration: '120 мин',
           guests: '2 адам',
           features: [
-            'Бөгде қонақсыз толық жеке шеберхана бөлмесі',
-            'Жеке шебер, барлық материал және екі күйдіру',
-            'Өз музыкаңыз және шай үстелі',
+            { id: 'cp-room', label: 'Бөгде қонақсыз толық жеке шеберхана бөлмесі', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'cp-master', label: 'Жеке шебер, барлық материал және екі күйдіру', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'cp-tea', label: 'Өз музыкаңыз және шай дастарқаны', required: false, priceDelta: 3_000, defaultChecked: true },
+            { id: 'cp-extra', label: 'Қосымша 2 бұйым жасау және күйдіру', required: false, priceDelta: 4_000, defaultChecked: false },
           ],
         },
         {
@@ -483,9 +574,10 @@ export const SITE_CONFIG = {
           duration: '150 мин',
           guests: '2 адам',
           features: [
-            'Майшамдармен безендірілген романтикалық жеке бөлме',
-            'Қыш дөңгелегі, глазурь және күйдіру толық кіреді',
-            'Жемістер, десерт, сусындар және мини-фотосессия',
+            { id: 'cr-room', label: 'Майшамдармен безендірілген романтикалық жеке бөлме', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'cr-kiln', label: 'Қыш дөңгелегі, базалық глазурь және екі күйдіру', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'cr-dessert', label: 'Жемістер, десерт және сусындар жиынтығы', required: false, priceDelta: 4_000, defaultChecked: true },
+            { id: 'cr-pack', label: 'Дайын бұйымдарды сыйлық қорабына орау', required: false, priceDelta: 3_000, defaultChecked: true },
           ],
         },
       ],
@@ -502,9 +594,10 @@ export const SITE_CONFIG = {
           duration: '90 мин',
           guests: '1 адам',
           features: [
-            'Қыш дөңгелегінде 1–2 бұйым жасау',
-            'Саз, құрал-жабдық және пеште күйдіру кіреді',
-            'Шай мен тыныш медитативті атмосфера',
+            { id: 'ss-wheel', label: 'Қыш дөңгелегінде 1–2 бұйым жасау', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'ss-kiln', label: 'Саз, құрал-жабдық және пеште күйдіру', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'ss-tea', label: 'Шөп шайы мен тыныш демалыс аймағы', required: false, priceDelta: 1_500, defaultChecked: true },
+            { id: 'ss-extra', label: 'Қосымша бұйым жасау (+1 дана)', required: false, priceDelta: 3_000, defaultChecked: false },
           ],
         },
         {
@@ -515,9 +608,9 @@ export const SITE_CONFIG = {
           duration: '120 мин',
           guests: '1 адам',
           features: [
-            'Шебермен 1-ге-1 тереңдетілген практика',
-            'Күрделі пішіндерді игеру және базалық глазурь',
-            'Жеке кеңістік пен толық назар',
+            { id: 'sm-mentor', label: 'Шебермен 1-ге-1 тереңдетілген практика', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'sm-kiln', label: 'Күрделі пішіндерді игеру және базалық глазурь', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'sm-space', label: 'Жеке кеңістік пен кофе-брейк', required: false, priceDelta: 3_000, defaultChecked: true },
           ],
         },
         {
@@ -528,9 +621,10 @@ export const SITE_CONFIG = {
           duration: '150 мин',
           guests: '1 адам',
           features: [
-            'Жеке бөлмеде еркін шығармашылық (3 бұйымға дейін)',
-            'Түрлі-түсті глазурьмен бояу және екі күйдіру',
-            'Кофе/шай, тәттілер және процесс видеосы',
+            { id: 'sv-room', label: 'Жеке бөлмеде еркін шығармашылық (3 бұйымға дейін)', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'sv-kiln', label: 'Екі реттік пеште күйдіру және материалдар', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'sv-angob', label: 'Авторлық текстура және ангобпен безендіру', required: false, priceDelta: 3_000, defaultChecked: true },
+            { id: 'sv-coffee', label: 'Кофе-брейк және сыйлық қаптамасы', required: false, priceDelta: 3_000, defaultChecked: true },
           ],
         },
       ],
@@ -547,9 +641,9 @@ export const SITE_CONFIG = {
           duration: '90 мин',
           guests: '1 адамнан (3+)',
           features: [
-            'Әр қатысушыға 1–2 бұйым (қыш дөңгелегі немесе қолмен)',
-            'Барлық саз, алжапқыш және күйдіру кіреді',
-            'Көңілді атмосфера мен шебер көмегі',
+            { id: 'fs-wheel', label: 'Әр қатысушыға 1–2 бұйым (қыш дөңгелегі немесе қолмен)', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'fs-kiln', label: 'Барлық саз, алжапқыш және пеште күйдіру', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'fs-drinks', label: 'Шай мен жеңіл тәттілер үстелі', required: false, priceDelta: 2_000, defaultChecked: false },
           ],
         },
         {
@@ -560,9 +654,9 @@ export const SITE_CONFIG = {
           duration: '120 мин',
           guests: '1 адамнан (3+)',
           features: [
-            'Жасау + сол күні түсті ангобпен безендіру',
-            'Шай, жеңіл фуршет және естелік фотолар',
-            'Туған күн мен достар кездесуіне мінсіз формат',
+            { id: 'fp-craft', label: 'Жасау + сол күні түсті ангобпен безендіру', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'fp-kiln', label: 'Барлық материалдар және күйдіру толық кіреді', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'fp-furshet', label: 'Шай мен жеңіл фуршет дастарқаны', required: false, priceDelta: 3_000, defaultChecked: true },
           ],
         },
         {
@@ -573,9 +667,9 @@ export const SITE_CONFIG = {
           duration: '150 мин',
           guests: '1 адамнан (4+)',
           features: [
-            'Тек сіздің компанияға арналған жабық бөлме',
-            'Глазурь, екі күйдіру және өз плейлистіңіз',
-            'Фуршет аймағы мен шексіз шай-кофе',
+            { id: 'fpr-room', label: 'Тек сіздің компанияға арналған жабық бөлме', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'fpr-kiln', label: 'Глазурь, екі күйдіру және өз плейлистіңіз', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'fpr-furshet', label: 'Фуршет аймағы мен шексіз шай-кофе', required: false, priceDelta: 4_000, defaultChecked: true },
           ],
         },
       ],
@@ -592,9 +686,9 @@ export const SITE_CONFIG = {
           duration: '90 мин',
           guests: '3–4 адам',
           features: [
-            'Ересектер мен балаларға арналған ортақ сеанс',
-            'Әр мүшеге бұйым жасау және қауіпсіз материалдар',
-            'Барлық бұйымды пеште күйдіру кіреді',
+            { id: 'fms-session', label: 'Ересектер мен балаларға арналған ортақ сеанс', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'fms-kiln', label: 'Әр мүшеге бұйым жасау және пеште күйдіру', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'fms-tea', label: 'Отбасылық шай дастарқаны', required: false, priceDelta: 3_000, defaultChecked: false },
           ],
         },
         {
@@ -605,9 +699,9 @@ export const SITE_CONFIG = {
           duration: '120 мин',
           guests: '3–5 адам',
           features: [
-            'Отбасыға арналған тыныш жеке бөлме',
-            'Қыш дөңгелегі + балаларға арналған еркін мүсіндеу',
-            'Шай, тәттілер және отбасылық фото-сәт',
+            { id: 'fmp-room', label: 'Отбасыға арналған тыныш жеке бөлме', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'fmp-craft', label: 'Қыш дөңгелегі + балаларға еркін мүсіндеу және күйдіру', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'fmp-treats', label: 'Шай мен үй десерттері дастарқаны', required: false, priceDelta: 4_000, defaultChecked: true },
           ],
         },
         {
@@ -618,9 +712,10 @@ export const SITE_CONFIG = {
           duration: '150 мин',
           guests: '4–6 адам',
           features: [
-            'Жеке кең бөлме және 2 шебердің қатар көмегі',
-            'Түрлі-түсті глазурьмен бояу және екі күйдіру',
-            'Отбасылық дастарқан мен фото/видео естелік',
+            { id: 'fmv-room', label: 'Жеке кең бөлме және 2 шебердің қатар көмегі', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'fmv-kiln', label: 'Екі реттік пеште күйдіру және барлық материал', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'fmv-extra', label: 'Әр қатысушыға қосымша бұйым күйдіру', required: false, priceDelta: 4_000, defaultChecked: true },
+            { id: 'fmv-table', label: 'Отбасылық дастарқан және десерттер жиынтығы', required: false, priceDelta: 5_000, defaultChecked: true },
           ],
         },
       ],
@@ -637,9 +732,9 @@ export const SITE_CONFIG = {
           duration: '6 ай жарамды',
           guests: '1 адам',
           features: [
-            '1 адамға арналған толық қыш сеансы',
-            'Электронды немесе қораптағы дизайндық сертификат',
-            'Алушы өзіне ыңғайлы күнді таңдайды',
+            { id: 'gs-session', label: '1 адамға арналған толық қыш сеансы', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'gs-pdf', label: 'Электронды дизайндық сертификат (жедел PDF)', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'gs-box', label: 'Дизайндық сыйлық қорабы мен ашықхат', required: false, priceDelta: 2_500, defaultChecked: false },
           ],
         },
         {
@@ -650,9 +745,9 @@ export const SITE_CONFIG = {
           duration: '6 ай жарамды',
           guests: '2 адам',
           features: [
-            '2 адамға арналған «Жұптық кеш» форматы',
-            'Барлық материалдар мен күйдіру толық кіреді',
-            'Алматы бойынша жеткізу немесе жедел PDF',
+            { id: 'gc-session', label: '2 адамға арналған «Жұптық кеш» форматы', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'gc-kiln', label: 'Барлық материалдар мен күйдіру толық кіреді', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'gc-delivery', label: 'Алматы бойынша қораппен курьерлік жеткізу', required: false, priceDelta: 3_000, defaultChecked: false },
           ],
         },
         {
@@ -663,9 +758,9 @@ export const SITE_CONFIG = {
           duration: '6 ай жарамды',
           guests: '3–4 адам',
           features: [
-            'Отбасылық шығармашылық кеш сертификаты',
-            'Балалар мен ата-аналарға ортақ формат',
-            'Сыйлық қорабы мен ашықхат кіреді',
+            { id: 'gf-session', label: 'Отбасылық шығармашылық кеш сертификаты', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'gf-format', label: 'Балалар мен ата-аналарға ортақ формат және күйдіру', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'gf-box', label: 'Сыйлық қорабы мен дербес құттықтау ашықхаты', required: false, priceDelta: 2_500, defaultChecked: true },
           ],
         },
         {
@@ -676,17 +771,29 @@ export const SITE_CONFIG = {
           duration: '6 ай жарамды',
           guests: '2 адам',
           features: [
-            'Романтикалық жеке бөлме, майшам және фуршет',
-            'Түрлі-түсті глазурь + фото-естелік толық кіреді',
-            'Премиум сыйлық қаптамасы',
+            { id: 'gv-room', label: 'Романтикалық жеке бөлме, майшам және фуршет', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'gv-box', label: 'Премиум сыйлық қаптамасы және барлық материал', required: true, priceDelta: 0, defaultChecked: true },
+            { id: 'gv-treats', label: 'Жеміс-десерт дастарқаны және дербес ашықхат', required: false, priceDelta: 5_000, defaultChecked: true },
           ],
         },
       ],
     },
   } satisfies Record<PackageId, PackageGroup>,
   addons: {
-    coloredGlaze: { label: 'Түрлі-түсті глазурь', price: 3_000 },
-    photoVideo: { label: 'Фото/видео түсірілім', price: 0 },
+    coloredGlaze: { id: 'coloredGlaze', label: 'Түрлі-түсті глазурлеу', price: 3_000 },
+    photoVideo: { id: 'photoVideo', label: 'Фото/видео түсірілім', price: 5_000 },
+    romanticTable: { id: 'romanticTable', label: 'Романтикалық үстел безендіру', price: 4_000 },
+  } as const satisfies Record<BookingAddonId, BookingAddon>,
+  whyUs: {
+    eyebrow: 'НЕГЕ DALACRAFTS?',
+    heading: 'Қаланың қарбаласынан 2 сағатқа үзіліс алыңыз.',
+    background: '/media/gallery/shelf-overview.jpeg',
+    audio: '/media/hero/asmr-wheel.mp3',
+    audioDuration: '0:25',
+    pillars: WHY_PILLARS,
+  },
+  booking: {
+    background: '/media/reviews/bg-workshop.jpeg',
   },
   galleryClusters: GALLERY_CLUSTERS,
   reviews: {
@@ -694,7 +801,7 @@ export const SITE_CONFIG = {
     items: REVIEW_ITEMS,
     socialCards: SOCIAL_TRUST_CARDS,
   },
-  timeSlots: ['15:00', '17:30', '20:00'] as const satisfies readonly TimeSlot[],
+  timeSlots: ['12:00', '14:00', '16:30', '19:30'] as const satisfies readonly TimeSlot[],
   media: {
     hero: {
       poster: '/media/hero/pottery-wheel-poster.jpeg',

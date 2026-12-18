@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { SITE_CONFIG, type PackageId } from '~/data/siteConfig'
 
-const { state, selectedPackage, selectedTariff, selectAudience, selectTariff } = useBookingState()
+const {
+  state,
+  selectedPackage,
+  selectedTariff,
+  effectiveTariffPrice,
+  isFeatureChecked,
+  toggleFeature,
+  selectAudience,
+  selectTariff,
+} = useBookingState()
 
 const groupOrder: readonly PackageId[] = SITE_CONFIG.audienceOptions.map((item) => item.id)
 
@@ -166,7 +175,7 @@ onBeforeUnmount(() => {
         <button
           type="button"
           aria-label="Алдыңғы топ"
-          class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-espresso/50 text-white backdrop-blur-md transition hover:border-terracotta hover:bg-espresso/75 sm:h-10 sm:w-10"
+          class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-espresso/50 text-white backdrop-blur-md transition-[border-color,background-color] duration-200 hover:border-gold hover:bg-espresso/75 sm:h-10 sm:w-10"
           @click="switchGroup(-1)"
         >
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -196,7 +205,7 @@ onBeforeUnmount(() => {
         <button
           type="button"
           aria-label="Келесі топ"
-          class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-espresso/50 text-white backdrop-blur-md transition hover:border-terracotta hover:bg-espresso/75 sm:h-10 sm:w-10"
+          class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-espresso/50 text-white backdrop-blur-md transition-[border-color,background-color] duration-200 hover:border-gold hover:bg-espresso/75 sm:h-10 sm:w-10"
           @click="switchGroup(1)"
         >
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -210,17 +219,17 @@ onBeforeUnmount(() => {
         <span
           v-for="(groupId, idx) in groupOrder"
           :key="groupId"
-          class="h-[2px] rounded-full transition-all duration-300"
-          :class="idx === activeGroupIndex ? 'w-6 bg-terracotta' : 'w-2 bg-white/35'"
+          class="h-[2px] rounded-full transition-[width,background-color] duration-300"
+          :class="idx === activeGroupIndex ? 'w-6 bg-gold' : 'w-2 bg-white/35'"
         />
       </div>
     </header>
 
-    <!-- Collapsible Editorial Package Info (desktop >=768px open by default, mobile <768px closed by default) -->
+    <!-- Collapsible Editorial Package Info (desktop >=768px open by default, auto width/height up to center) -->
     <aside
       data-info-panel
       aria-label="Таңдалған пакет ақпараты"
-      class="absolute inset-x-4 bottom-24 z-20 max-h-[calc(100%-13.5rem)] overflow-y-auto border-l border-white/35 bg-gradient-to-r from-espresso/80 via-espresso/55 to-espresso/15 py-4 pr-4 pl-5 backdrop-blur-sm sm:bottom-32 sm:max-h-[calc(100%-15.5rem)] md:inset-x-auto md:top-1/2 md:bottom-auto md:left-10 md:max-h-[calc(100%-14rem)] md:w-[340px] md:-translate-y-1/2 md:from-espresso/70 md:via-espresso/40 md:to-transparent md:py-5 md:pr-6 md:pl-6 lg:left-14 lg:w-[370px]"
+      class="absolute inset-x-4 bottom-24 z-20 max-h-[calc(100%-13.5rem)] overflow-y-auto border-l border-white/35 bg-gradient-to-r from-espresso/80 via-espresso/55 to-espresso/15 py-4 pr-4 pl-5 backdrop-blur-sm [scrollbar-width:none] sm:bottom-32 sm:max-h-[calc(100%-15.5rem)] md:inset-x-auto md:top-1/2 md:bottom-auto md:left-10 md:h-auto md:max-h-[calc(100%-11rem)] md:w-auto md:min-w-[320px] md:max-w-[calc(50%-2.5rem)] md:-translate-y-1/2 md:from-espresso/70 md:via-espresso/40 md:to-transparent md:py-5 md:pr-6 md:pl-6 lg:left-14 lg:max-w-[calc(50%-3.5rem)] [&::-webkit-scrollbar]:hidden"
       :class="infoPanelVisibilityClass"
     >
       <div class="flex items-start justify-between gap-4">
@@ -242,8 +251,14 @@ onBeforeUnmount(() => {
             <h3 class="font-display mt-1.5 text-2xl leading-tight font-normal tracking-wide text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.9)] sm:text-[28px]">
               {{ selectedTariff.label }}
             </h3>
-            <p class="mt-0.5 text-xs font-medium tracking-[0.12em] text-terracotta tabular-nums [text-shadow:0_1px_2px_rgba(0,0,0,0.85)]">
-              {{ formatTenge(selectedTariff.price) }}
+            <p class="mt-1 flex items-baseline gap-2 text-sm font-semibold tracking-[0.08em] text-gold-bright tabular-nums [text-shadow:0_1px_2px_rgba(0,0,0,0.85)]">
+              <span>{{ formatTenge(effectiveTariffPrice) }}</span>
+              <span
+                v-if="effectiveTariffPrice !== selectedTariff.price"
+                class="text-[11px] font-normal text-white/45 line-through"
+              >
+                {{ formatTenge(selectedTariff.price) }}
+              </span>
             </p>
           </div>
         </Transition>
@@ -271,18 +286,74 @@ onBeforeUnmount(() => {
       >
         <ul
           :key="selectedTariff.id"
-          class="mt-4 space-y-2.5 text-xs leading-relaxed font-light tracking-wide text-white/90 [text-shadow:0_1px_2px_rgba(0,0,0,0.9)] sm:text-[13px]"
+          class="mt-4 space-y-2.5 text-xs leading-relaxed font-light tracking-wide [text-shadow:0_1px_2px_rgba(0,0,0,0.9)] sm:text-[13px]"
         >
           <li
             v-for="feature in selectedTariff.features"
-            :key="feature"
-            class="flex items-start gap-2.5"
+            :key="feature.id"
           >
-            <span
-              aria-hidden="true"
-              class="mt-2 h-px w-3 shrink-0 bg-white/55"
-            />
-            <span>{{ feature }}</span>
+            <button
+              type="button"
+              role="checkbox"
+              :aria-checked="isFeatureChecked(feature)"
+              :disabled="feature.required"
+              :title="feature.required ? 'Міндетті базалық қызмет' : undefined"
+              class="group flex w-full items-start gap-2.5 text-left transition-opacity duration-200"
+              :class="
+                feature.required
+                  ? 'cursor-default text-white/85'
+                  : isFeatureChecked(feature)
+                    ? 'cursor-pointer text-white/95'
+                    : 'cursor-pointer text-white/55 hover:text-white/80'
+              "
+              @click="toggleFeature(feature)"
+            >
+              <span
+                aria-hidden="true"
+                class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-[border-color,background-color,color] duration-200"
+                :class="
+                  feature.required
+                    ? 'border-white/30 bg-white/12 text-white/65'
+                    : isFeatureChecked(feature)
+                      ? 'border-gold bg-terracotta/30 text-gold-bright'
+                      : 'border-white/35 bg-white/5 text-transparent group-hover:border-white/60'
+                "
+              >
+                <svg
+                  v-if="isFeatureChecked(feature)"
+                  class="h-3 w-3"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+                </svg>
+              </span>
+
+              <span class="min-w-0 flex-1">
+                <span>{{ feature.label }}</span>
+                <span
+                  v-if="!feature.required && feature.priceDelta > 0"
+                  class="ml-1.5 text-[11px] font-medium whitespace-nowrap text-gold/90 tabular-nums"
+                >
+                  (+{{ formatTenge(feature.priceDelta) }})
+                </span>
+              </span>
+
+              <svg
+                v-if="feature.required"
+                aria-hidden="true"
+                class="mt-0.5 h-3 w-3 shrink-0 text-white/35"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <rect x="5" y="11" width="14" height="10" rx="2" />
+                <path stroke-linecap="round" d="M8 11V7a4 4 0 0 1 8 0v4" />
+              </svg>
+            </button>
           </li>
         </ul>
       </Transition>
@@ -299,7 +370,7 @@ onBeforeUnmount(() => {
     >
       <span
         aria-hidden="true"
-        class="h-px w-8 bg-white/75 transition-all duration-300 group-hover:w-12 group-hover:bg-terracotta"
+        class="h-px w-8 bg-white/75 transition-[width,background-color] duration-300 group-hover:w-12 group-hover:bg-gold"
       />
       <span>Бағасы</span>
     </button>
@@ -317,20 +388,20 @@ onBeforeUnmount(() => {
           type="button"
           role="tab"
           :aria-selected="selectedTariff.id === tariff.id"
-          class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] tracking-wide backdrop-blur-md transition-all duration-300 active:scale-[0.97] sm:gap-2 sm:px-4 sm:py-2 sm:text-xs"
+          class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] tracking-wide backdrop-blur-md transition-[border-color,background-color,box-shadow,color,scale] duration-300 active:scale-[0.97] sm:gap-2 sm:px-4 sm:py-2 sm:text-xs"
           :class="
             selectedTariff.id === tariff.id
-              ? 'border-terracotta bg-espresso-soft/75 text-white shadow-[0_0_26px_-4px_rgba(196,116,72,0.7),inset_0_0_18px_rgba(196,116,72,0.18)]'
-              : 'border-white/25 bg-espresso-soft/45 text-white/85 hover:border-white/55 hover:bg-espresso-soft/65 hover:text-white'
+              ? 'border-gold/85 bg-espresso-soft/80 text-white shadow-[0_0_22px_rgba(224,169,116,0.28),inset_0_1px_0_rgba(255,226,188,0.2)]'
+              : 'border-white/25 bg-espresso-soft/45 text-white/85 hover:border-gold/45 hover:bg-espresso-soft/65 hover:text-white'
           "
           @click="selectTariff(tariff.id)"
         >
           <span
             aria-hidden="true"
-            class="h-1.5 w-1.5 rounded-full transition-all duration-300"
+            class="h-1.5 w-1.5 rounded-full transition-[scale,background-color,box-shadow] duration-300"
             :class="
               selectedTariff.id === tariff.id
-                ? 'scale-110 bg-terracotta shadow-[0_0_8px_#C47448]'
+                ? 'scale-110 bg-gold-bright shadow-[0_0_8px_rgba(242,174,102,0.7)]'
                 : 'bg-white/40'
             "
           />

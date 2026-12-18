@@ -13,7 +13,9 @@ useSeoMeta({
     <SectionsHeroSection />
     <SectionsAudienceSection />
     <SectionsPackagesSection />
+    <SectionsWhySection />
     <SectionsGallerySection />
     <SectionsReviewsSection />
+    <SectionsBookingSection />
   </main>
 </template>

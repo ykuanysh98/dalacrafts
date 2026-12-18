@@ -56,7 +56,8 @@ onBeforeUnmount(() => {
     <!-- Soft ambient light behind cards so frosted glass visibly refracts -->
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_50%,rgba(196,116,72,0.16),transparent_72%)]"
+      class="pointer-events-none absolute inset-0"
+      style="background: radial-gradient(ellipse 70% 55% at 50% 50%, rgba(224, 169, 116, 0.13), transparent 72%)"
     />
 
     <div class="relative z-10 mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12">
@@ -65,32 +66,33 @@ onBeforeUnmount(() => {
           v-for="(item, idx) in SITE_CONFIG.audienceOptions"
           :key="item.id"
           :style="{ transitionDelay: `${idx * 85}ms` }"
-          class="transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] last:col-span-2 last:mx-auto last:w-[calc(50%-0.5rem)] sm:last:w-[calc(50%-0.625rem)] lg:last:col-span-1 lg:last:w-full"
+          class="transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] last:col-span-2 last:mx-auto last:w-[calc(50%-0.5rem)] sm:last:w-[calc(50%-0.625rem)] lg:last:col-span-1 lg:last:w-full"
           :class="isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'"
         >
           <button
             type="button"
             :aria-pressed="state.audience === item.id"
-            class="group relative flex h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[var(--radius-card)] border px-3 pt-5 pb-5 text-center backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:border-white/35 hover:bg-white/[0.03] active:scale-[0.97]"
+            class="group relative flex h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[var(--radius-card)] border px-3 pt-5 pb-5 text-center backdrop-blur-sm transition-[translate,scale,border-color,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-gold/45 hover:bg-white/[0.03] active:scale-[0.98]"
             :class="
               state.audience === item.id
-                ? '-translate-y-2 scale-[1.02] border-terracotta bg-terracotta/[0.08] shadow-[0_0_32px_-4px_rgba(196,116,72,0.65),inset_0_0_24px_rgba(196,116,72,0.16)]'
+                ? '-translate-y-1.5 scale-[1.01] border-gold/80 bg-gold/[0.07] shadow-[0_0_26px_rgba(224,169,116,0.28),inset_0_1px_0_rgba(255,226,188,0.22)]'
                 : 'border-white/15 bg-white/[0.015] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
             "
             @click="handleSelect(item)"
           >
-            <!-- Whisper-light glass edge sheen & active terracotta backlight -->
+            <!-- Whisper-light glass edge sheen & active gold backlight -->
             <span
               aria-hidden="true"
-              class="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[0.05] via-transparent to-transparent"
+              class="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-gold/45 to-transparent transition-opacity duration-300"
+              :class="state.audience === item.id ? 'opacity-100' : 'opacity-40 group-hover:opacity-90'"
             />
             <span
               aria-hidden="true"
               class="pointer-events-none absolute top-6 h-36 w-36 rounded-full blur-2xl transition-opacity duration-300 group-hover:opacity-100"
               :class="
                 state.audience === item.id
-                  ? 'bg-terracotta/35 opacity-100'
-                  : 'bg-terracotta/20 opacity-0'
+                  ? 'bg-gold/22 opacity-100'
+                  : 'bg-gold/14 opacity-0'
               "
             />
 
@@ -100,7 +102,7 @@ onBeforeUnmount(() => {
                 :alt="item.label"
                 loading="lazy"
                 :style="{ animationDelay: `${idx * 350}ms` }"
-                class="clay-float max-h-full max-w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.55)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:scale-110"
+                class="clay-float max-h-full max-w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.55)] transition-[translate,scale] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:scale-105"
               >
             </div>
 
@@ -112,11 +114,11 @@ onBeforeUnmount(() => {
                 {{ item.label }}
               </span>
               <span
-                class="transition-all duration-300"
+                class="transition-[width,height,background-color,box-shadow] duration-300"
                 :class="
                   state.audience === item.id
-                    ? 'h-[2px] w-14 bg-terracotta shadow-[0_0_10px_#C47448]'
-                    : 'h-px w-5 bg-white/30 group-hover:w-8 group-hover:bg-white/75'
+                    ? 'h-[2px] w-12 bg-gold shadow-[0_0_10px_rgba(224,169,116,0.55)]'
+                    : 'h-px w-5 bg-white/30 group-hover:w-8 group-hover:bg-gold/75'
                 "
               />
             </div>
