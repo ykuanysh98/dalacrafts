@@ -1,5 +1,4 @@
 import {
-  SITE_CONFIG,
   type AudienceId,
   type BookingAddonId,
   type BookingMode,
@@ -65,10 +64,12 @@ export function formatTenge(amount: number): string {
 }
 
 export function useBookingState() {
+  const { config: siteConfig } = useSiteConfig()
+
   const state = useState<BookingState>('booking-state', () => ({
     audience: null,
     packageId: 'couple',
-    tariffId: SITE_CONFIG.packages.couple.tariffs[0].id,
+    tariffId: siteConfig.value.packages.couple.tariffs[0].id,
     mode: 'self',
     featureOverrides: {},
     addons: {
@@ -77,10 +78,18 @@ export function useBookingState() {
       romanticTable: false,
     },
     selectedDate: getAlmatyTodayIso(),
-    selectedTime: '16:30',
+    selectedTime: siteConfig.value.timeSlots.includes('16:30')
+      ? '16:30'
+      : siteConfig.value.timeSlots[0],
   }))
 
-  const selectedPackage = computed(() => SITE_CONFIG.packages[state.value.packageId])
+  const selectedPackage = computed(() => siteConfig.value.packages[state.value.packageId])
+
+  const effectiveSelectedTime = computed(() =>
+    siteConfig.value.timeSlots.includes(state.value.selectedTime)
+      ? state.value.selectedTime
+      : siteConfig.value.timeSlots[0],
+  )
 
   const selectedTariff = computed(
     () =>
@@ -124,9 +133,9 @@ export function useBookingState() {
   })
 
   const activeAddonsList = computed(() =>
-    (Object.keys(SITE_CONFIG.addons) as BookingAddonId[])
+    (Object.keys(siteConfig.value.addons) as BookingAddonId[])
       .filter((id) => state.value.addons[id])
-      .map((id) => SITE_CONFIG.addons[id]),
+      .map((id) => siteConfig.value.addons[id]),
   )
 
   const totalPrice = computed(() => {
@@ -135,7 +144,7 @@ export function useBookingState() {
   })
 
   function selectAudience(audience: AudienceId) {
-    const nextTariffId = SITE_CONFIG.packages[audience].tariffs[0].id
+    const nextTariffId = siteConfig.value.packages[audience].tariffs[0].id
     const changed = state.value.packageId !== audience || state.value.tariffId !== nextTariffId
     state.value.audience = audience
     state.value.packageId = audience
@@ -181,24 +190,25 @@ export function useBookingState() {
     const featuresPart = optionNotes.length > 0 ? ` [${optionNotes.join('; ')}]` : ''
 
     return (
-      `Сәлеметсіз бе! ${SITE_CONFIG.brand.name} шеберханасына жазылғым келеді. ` +
+      `Сәлеметсіз бе! ${siteConfig.value.brand.name} шеберханасына жазылғым келеді. ` +
       `Формат: ${selectedPackage.value.label} (${selectedTariff.value.label})${featuresPart}, ` +
       `Режим: ${MODE_LABELS[state.value.mode]}, ` +
       `Қосымша: ${addonsText}, ` +
-      `Күні мен уақыты: ${formatKazakhDate(state.value.selectedDate)}, ${state.value.selectedTime}. ` +
+      `Күні мен уақыты: ${formatKazakhDate(state.value.selectedDate)}, ${effectiveSelectedTime.value}. ` +
       `Жалпы сома: ${formatTenge(totalPrice.value)}.`
     )
   })
 
   const whatsappUrl = computed(
     () =>
-      `https://wa.me/${SITE_CONFIG.contacts.whatsappPhone}?text=${encodeURIComponent(whatsappMessage.value)}`,
+      `https://wa.me/${siteConfig.value.contacts.whatsappPhone}?text=${encodeURIComponent(whatsappMessage.value)}`,
   )
 
   return {
     state,
     selectedPackage,
     selectedTariff,
+    effectiveSelectedTime,
     effectiveTariffPrice,
     activeFeatureCount,
     activeAddonsList,

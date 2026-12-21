@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SITE_CONFIG } from '~/data/siteConfig'
+const { config: siteConfig } = useSiteConfig()
 
 const WHY_MEDIA_ID = 'why-section-audio'
 const WAVEFORM_BARS = [32, 60, 44, 88, 68, 96, 54, 78, 42, 84, 58, 36] as const
@@ -11,7 +11,7 @@ const isVisible = ref(false)
 const isPlaying = ref(false)
 const audioProgress = ref(0)
 const audioElapsedLabel = ref('0:00')
-const audioDurationLabel = ref<string>(SITE_CONFIG.whyUs.audioDuration)
+const audioDurationLabel = ref<string>(siteConfig.value.whyUs.audioDuration)
 
 let observer: IntersectionObserver | null = null
 let audioEl: HTMLAudioElement | null = null
@@ -21,10 +21,30 @@ let playbackToken = 0
 const activePillarIndex = computed(() => {
   if (!isPlaying.value) return -1
   return Math.min(
-    SITE_CONFIG.whyUs.pillars.length - 1,
-    Math.floor(audioProgress.value * SITE_CONFIG.whyUs.pillars.length),
+    siteConfig.value.whyUs.pillars.length - 1,
+    Math.floor(audioProgress.value * siteConfig.value.whyUs.pillars.length),
   )
 })
+
+watch(
+  () => siteConfig.value.whyUs.audioDuration,
+  (nextDuration) => {
+    if (!audioEl || !Number.isFinite(audioEl.duration) || audioEl.duration <= 0) {
+      audioDurationLabel.value = nextDuration
+    }
+  },
+)
+
+watch(
+  () => siteConfig.value.whyUs.audio,
+  (nextSrc) => {
+    if (!audioEl) return
+    stopAndDeactivate()
+    audioDurationLabel.value = siteConfig.value.whyUs.audioDuration
+    audioEl.src = nextSrc
+    audioEl.load()
+  },
+)
 
 function formatSeconds(seconds: number): string {
   const safe = Math.max(0, Math.floor(seconds))
@@ -58,7 +78,7 @@ async function toggleAudio() {
   if (!audioEl) {
     audioEl = new Audio()
     audioEl.preload = 'none'
-    audioEl.src = SITE_CONFIG.whyUs.audio
+    audioEl.src = siteConfig.value.whyUs.audio
     audioEl.onloadedmetadata = () => {
       if (audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
         audioDurationLabel.value = formatSeconds(audioEl.duration)
@@ -144,7 +164,7 @@ onBeforeUnmount(() => {
   >
     <!-- Subtle sunlit pottery shelves texture -->
     <img
-      :src="SITE_CONFIG.whyUs.background"
+      :src="siteConfig.whyUs.background"
       alt=""
       aria-hidden="true"
       loading="lazy"
@@ -163,7 +183,7 @@ onBeforeUnmount(() => {
           <div class="flex items-center gap-3">
             <span aria-hidden="true" class="h-px w-8 bg-gold/80" />
             <p class="text-[11px] font-medium tracking-[0.26em] text-gold uppercase">
-              {{ SITE_CONFIG.whyUs.eyebrow }}
+              {{ siteConfig.whyUs.eyebrow }}
             </p>
           </div>
 
@@ -171,7 +191,7 @@ onBeforeUnmount(() => {
             id="why-us-heading"
             class="font-display mt-2.5 text-2xl leading-tight font-normal tracking-wide text-ivory sm:text-3xl lg:text-[34px]"
           >
-            {{ SITE_CONFIG.whyUs.heading }}
+            {{ siteConfig.whyUs.heading }}
           </h2>
         </div>
 
@@ -238,7 +258,7 @@ onBeforeUnmount(() => {
       <!-- 3x2 Architectural Dark Glass Grid -->
       <div class="mt-7 grid grid-cols-1 gap-3.5 sm:mt-9 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
         <div
-          v-for="(pillar, idx) in SITE_CONFIG.whyUs.pillars"
+          v-for="(pillar, idx) in siteConfig.whyUs.pillars"
           :key="pillar.id"
           :style="{ transitionDelay: `${idx * 70}ms` }"
           class="transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"

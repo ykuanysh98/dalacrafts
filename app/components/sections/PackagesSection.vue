@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { SITE_CONFIG, type PackageId } from '~/data/siteConfig'
+import type { PackageId } from '~/data/siteConfig'
+
+const { config: siteConfig } = useSiteConfig()
 
 const {
   state,
@@ -12,7 +14,7 @@ const {
   selectTariff,
 } = useBookingState()
 
-const groupOrder: readonly PackageId[] = SITE_CONFIG.audienceOptions.map((item) => item.id)
+const groupOrder = computed<PackageId[]>(() => siteConfig.value.audienceOptions.map((item) => item.id))
 
 const sectionRef = ref<HTMLElement | null>(null)
 const videoRef = ref<HTMLVideoElement | null>(null)
@@ -37,14 +39,16 @@ let touchStartY = 0
 let touchIgnored = false
 
 const activeGroupIndex = computed(() => {
-  const idx = groupOrder.indexOf(state.value.packageId)
+  const idx = groupOrder.value.indexOf(state.value.packageId)
   return idx >= 0 ? idx : 0
 })
 
 function switchGroup(step: -1 | 1) {
   slideDirection.value = step > 0 ? 'next' : 'prev'
-  const nextIndex = (activeGroupIndex.value + step + groupOrder.length) % groupOrder.length
-  const nextGroupId = groupOrder[nextIndex]
+  const order = groupOrder.value
+  if (order.length === 0) return
+  const nextIndex = (activeGroupIndex.value + step + order.length) % order.length
+  const nextGroupId = order[nextIndex]
   if (nextGroupId) selectAudience(nextGroupId)
 }
 
@@ -149,7 +153,7 @@ onBeforeUnmount(() => {
         :key="selectedTariff.video"
         ref="videoRef"
         :src="hasEnteredView ? selectedTariff.video : undefined"
-        :poster="SITE_CONFIG.media.hero.poster"
+        :poster="siteConfig.media.hero.poster"
         muted
         loop
         playsinline

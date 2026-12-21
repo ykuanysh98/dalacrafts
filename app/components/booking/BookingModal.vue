@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SITE_CONFIG } from '~/data/siteConfig'
+const { config: siteConfig } = useSiteConfig()
 
 type ModalTab = 'payment' | 'manager'
 type PaymentView = 'kaspi' | 'card'
@@ -28,6 +28,7 @@ const {
   state,
   selectedPackage,
   selectedTariff,
+  effectiveSelectedTime,
   activeAddonsList,
   totalPrice,
   isFeatureChecked,
@@ -102,13 +103,13 @@ const receiptWhatsappUrl = computed(() => {
   if (!receipt.value) return whatsappUrl.value
   const r = receipt.value
   const text =
-    `Сәлеметсіз бе! ${SITE_CONFIG.brand.name} шеберханасына төлем жасадым.\n` +
+    `Сәлеметсіз бе! ${siteConfig.value.brand.name} шеберханасына төлем жасадым.\n` +
     `Чек №: ${r.orderId}\n` +
     `Телефон: ${r.customerPhone}\n` +
     `Формат: ${r.packageLabel} (${r.tariffLabel})${r.isGift ? ' — Сыйлыққа' : ''}\n` +
     `Күні мен уақыты: ${r.dateLabel}, ${r.timeLabel}\n` +
     `Сома: ${formatTenge(r.total)} (${r.methodLabel})`
-  return `https://wa.me/${SITE_CONFIG.contacts.whatsappPhone}?text=${encodeURIComponent(text)}`
+  return `https://wa.me/${siteConfig.value.contacts.whatsappPhone}?text=${encodeURIComponent(text)}`
 })
 
 function isValidEmail(value: string): boolean {
@@ -186,7 +187,7 @@ function formatAlmatyNow(): string {
 
 function createOrderId(): string {
   const randomCode = Math.floor(1000 + Math.random() * 9000)
-  return `DC-${SITE_CONFIG.brand.copyrightYear}-${randomCode}`
+  return `DC-${siteConfig.value.brand.copyrightYear}-${randomCode}`
 }
 
 function finalizePayment(methodLabel: string) {
@@ -201,7 +202,7 @@ function finalizePayment(methodLabel: string) {
   const snapshotTariff = selectedTariff.value.label
   const snapshotGift = state.value.mode === 'gift'
   const snapshotDate = formattedDate.value
-  const snapshotTime = state.value.selectedTime
+  const snapshotTime = effectiveSelectedTime.value
   const snapshotOptions = [...selectedOptionsList.value]
 
   processingTimer = setTimeout(() => {
@@ -279,7 +280,7 @@ async function copyReceiptText() {
   if (!receipt.value) return
   const r = receipt.value
   const lines = [
-    `${SITE_CONFIG.brand.name} — Төлем чегі`,
+    `${siteConfig.value.brand.name} — Төлем чегі`,
     `Чек №: ${r.orderId}`,
     `Уақыты: ${r.paidAt}`,
     `Телефон: ${r.customerPhone}`,
@@ -288,7 +289,7 @@ async function copyReceiptText() {
     r.optionsSummary.length > 0 ? `Опциялар: ${r.optionsSummary.join(', ')}` : '',
     `Төлем: ${r.methodLabel}`,
     `Сомасы: ${formatTenge(r.total)}`,
-    `Мекенжай: ${SITE_CONFIG.brand.address}`,
+    `Мекенжай: ${siteConfig.value.brand.address}`,
   ].filter(Boolean)
 
   try {
@@ -563,8 +564,8 @@ onBeforeUnmount(() => {
               <!-- VIEW A: CLEAN LARGE KASPI QR -->
               <div v-if="paymentView === 'kaspi'" class="flex flex-col items-center pt-1">
                 <img
-                  v-if="SITE_CONFIG.contacts.kaspiQrImage"
-                  :src="SITE_CONFIG.contacts.kaspiQrImage"
+                  v-if="siteConfig.contacts.kaspiQrImage"
+                  :src="siteConfig.contacts.kaspiQrImage"
                   alt="Kaspi QR төлем коды"
                   class="h-48 w-48 rounded-2xl bg-white object-contain p-3 shadow-[0_14px_34px_rgba(0,0,0,0.45)] sm:h-52 sm:w-52"
                 >
@@ -597,8 +598,8 @@ onBeforeUnmount(() => {
                 </p>
 
                 <a
-                  v-if="SITE_CONFIG.contacts.kaspiQrUrl"
-                  :href="SITE_CONFIG.contacts.kaspiQrUrl"
+                  v-if="siteConfig.contacts.kaspiQrUrl"
+                  :href="siteConfig.contacts.kaspiQrUrl"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="mt-2 text-xs font-medium text-gold transition hover:text-gold-bright"
@@ -715,7 +716,7 @@ onBeforeUnmount(() => {
 
             <!-- Instagram -->
             <a
-              :href="SITE_CONFIG.contacts.instagramUrl"
+              :href="siteConfig.contacts.instagramUrl"
               target="_blank"
               rel="noopener noreferrer"
               class="group flex items-center justify-between gap-3 py-3.5 transition-colors"
@@ -747,7 +748,7 @@ onBeforeUnmount(() => {
 
             <!-- TikTok -->
             <a
-              :href="SITE_CONFIG.contacts.tiktokUrl"
+              :href="siteConfig.contacts.tiktokUrl"
               target="_blank"
               rel="noopener noreferrer"
               class="group flex items-center justify-between gap-3 py-3.5 transition-colors"
@@ -789,7 +790,7 @@ onBeforeUnmount(() => {
             </a>
 
             <p class="pt-3.5 text-center text-[11px] text-ivory-muted">
-              {{ SITE_CONFIG.brand.address }} • {{ SITE_CONFIG.contacts.workingHours }}
+              {{ siteConfig.brand.address }} • {{ siteConfig.contacts.workingHours }}
             </p>
           </div>
         </div>

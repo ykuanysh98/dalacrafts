@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import {
-  SITE_CONFIG,
-  type PackageId,
-} from '~/data/siteConfig'
+import type { PackageId } from '~/data/siteConfig'
+
+const { config: siteConfig } = useSiteConfig()
 
 interface CalendarDay {
   iso: string
@@ -61,6 +60,7 @@ const {
   state,
   selectedPackage,
   selectedTariff,
+  effectiveSelectedTime,
   activeFeatureCount,
   totalPrice,
   isFeatureChecked,
@@ -70,8 +70,8 @@ const {
   setBookingDate,
 } = useBookingState()
 
-const packageGroups = Object.values(SITE_CONFIG.packages)
-const addonEntries = Object.values(SITE_CONFIG.addons)
+const packageGroups = computed(() => Object.values(siteConfig.value.packages))
+const addonEntries = computed(() => Object.values(siteConfig.value.addons))
 
 const todayIso = useState('booking-today-iso', () => getAlmatyTodayIso())
 
@@ -358,7 +358,7 @@ onBeforeUnmount(() => {
   >
     <!-- Cozy pottery studio background (mirrored & warmer framing to differentiate from Reviews above) -->
     <img
-      :src="SITE_CONFIG.booking.background"
+      :src="siteConfig.booking.background"
       alt=""
       aria-hidden="true"
       loading="lazy"
@@ -878,21 +878,21 @@ onBeforeUnmount(() => {
               class="mt-4 flex flex-wrap items-center gap-2.5"
             >
               <button
-                v-for="slot in SITE_CONFIG.timeSlots"
+                v-for="slot in siteConfig.timeSlots"
                 :key="slot"
                 type="button"
                 role="radio"
-                :aria-checked="state.selectedTime === slot"
+                :aria-checked="effectiveSelectedTime === slot"
                 class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-medium tabular-nums transition-[border-color,background-color,box-shadow,color] duration-200 sm:text-[13px]"
                 :class="
-                  state.selectedTime === slot
+                  effectiveSelectedTime === slot
                     ? 'border-[#F0B475] bg-gradient-to-b from-[#D98B45]/30 to-[#8F4B22]/30 text-white shadow-[0_0_20px_rgba(240,180,117,0.28)]'
                     : 'border-white/16 bg-white/[0.05] text-ivory/80 hover:border-white/35 hover:text-white'
                 "
                 @click="state.selectedTime = slot"
               >
                 <span>{{ slot }}</span>
-                <template v-if="state.selectedTime === slot">
+                <template v-if="effectiveSelectedTime === slot">
                   <span aria-hidden="true" class="text-white/55">•</span>
                   <span>Таңдалды</span>
                   <svg
@@ -947,12 +947,12 @@ onBeforeUnmount(() => {
             >
               <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
             </svg>
-            <span>{{ SITE_CONFIG.brand.address }}</span>
+            <span>{{ siteConfig.brand.address }}</span>
           </span>
           <span aria-hidden="true" class="text-white/25">•</span>
-          <span>{{ SITE_CONFIG.brand.parkingNote }}</span>
+          <span>{{ siteConfig.brand.parkingNote }}</span>
           <span aria-hidden="true" class="text-white/25">•</span>
-          <span>© {{ SITE_CONFIG.brand.name }} {{ SITE_CONFIG.brand.copyrightYear }}</span>
+          <span>© {{ siteConfig.brand.name }} {{ siteConfig.brand.copyrightYear }}</span>
         </div>
       </footer>
     </div>
