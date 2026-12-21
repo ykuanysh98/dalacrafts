@@ -1,8 +1,22 @@
 export type AudienceId = 'couple' | 'solo' | 'friends' | 'family' | 'gift'
 export type PackageId = AudienceId
 export type BookingMode = 'self' | 'gift'
-export type TimeSlot = '12:00' | '14:00' | '16:30' | '19:30'
+export type TimeSlot = string
 export type BookingAddonId = 'coloredGlaze' | 'photoVideo' | 'romanticTable'
+
+export const AUDIENCE_IDS = ['couple', 'solo', 'friends', 'family', 'gift'] as const satisfies readonly AudienceId[]
+export const ADDON_IDS = ['coloredGlaze', 'photoVideo', 'romanticTable'] as const satisfies readonly BookingAddonId[]
+export const TARGET_SECTIONS = ['#packages', '#booking'] as const
+export const WHY_PILLAR_ICONS = ['clay', 'master', 'mug', 'apron', 'emotion', 'gift'] as const
+export const GALLERY_CLUSTER_LAYOUTS = [
+  'portrait-left',
+  'wide-top',
+  'portrait-right',
+  'portrait-wide-right',
+] as const
+export const GALLERY_TILE_SPANS = ['row-2', 'col-2'] as const
+export const REVIEW_KINDS = ['video', 'audio', 'whatsapp', '2gis'] as const
+export const SOCIAL_PLATFORM_IDS = ['instagram', 'tiktok', '2gis', 'google', 'guests'] as const
 
 export interface BookingAddon {
   id: BookingAddonId
@@ -18,7 +32,7 @@ export interface TariffFeature {
   defaultChecked: boolean
 }
 
-export type HeroRoomId = 'main-hall' | 'private-room' | 'romantic-room'
+export type HeroRoomId = string
 
 export interface HeroRoom {
   id: HeroRoomId
@@ -809,3 +823,84 @@ export const SITE_CONFIG = {
     },
   },
 } as const
+
+export interface MutablePackageTariff {
+  id: string
+  label: string
+  price: number
+  video: string
+  duration: string
+  guests: string
+  features: TariffFeature[]
+}
+
+export interface MutablePackageGroup {
+  id: PackageId
+  label: string
+  tariffs: [MutablePackageTariff, ...MutablePackageTariff[]]
+}
+
+export interface MutableGalleryCluster {
+  id: string
+  layout: GalleryClusterLayout
+  tiles: [GalleryTile, GalleryTile, GalleryTile]
+}
+
+export interface MutableAudioReviewItem extends Omit<AudioReviewItem, 'waveform'> {
+  waveform: number[]
+}
+
+export type MutableReviewItem =
+  | VideoReviewItem
+  | MutableAudioReviewItem
+  | WhatsAppReviewItem
+  | TwoGisReviewItem
+
+export interface SiteConfig {
+  brand: {
+    name: string
+    address: string
+    parkingNote: string
+    copyrightYear: number
+  }
+  contacts: {
+    whatsappPhone: string
+    instagramUrl: string
+    tiktokUrl: string
+    kaspiQrUrl: string
+    kaspiQrImage: string
+    workingHours: string
+  }
+  heroRooms: [HeroRoom, ...HeroRoom[]]
+  audienceOptions: AudienceOption[]
+  packages: Record<PackageId, MutablePackageGroup>
+  addons: Record<BookingAddonId, BookingAddon>
+  whyUs: {
+    eyebrow: string
+    heading: string
+    background: string
+    audio: string
+    audioDuration: string
+    pillars: [WhyPillarItem, ...WhyPillarItem[]]
+  }
+  booking: {
+    background: string
+  }
+  galleryClusters: MutableGalleryCluster[]
+  reviews: {
+    background: string
+    items: MutableReviewItem[]
+    socialCards: SocialTrustCard[]
+  }
+  timeSlots: [TimeSlot, ...TimeSlot[]]
+  media: {
+    hero: {
+      poster: string
+      asmrAudio: string
+    }
+  }
+}
+
+export function cloneSiteConfig(source: typeof SITE_CONFIG | SiteConfig): SiteConfig {
+  return JSON.parse(JSON.stringify(source)) as SiteConfig
+}
