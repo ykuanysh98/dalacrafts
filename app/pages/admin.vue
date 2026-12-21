@@ -129,9 +129,18 @@ async function logout() {
   if (isDirty.value && !window.confirm('Сақталмаған өзгерістер жоғалады. Шыққыңыз келе ме?')) {
     return
   }
-  await $fetch('/api/admin/logout', { method: 'POST' }).catch(() => {})
-  authenticated.value = false
-  notice.value = null
+  try {
+    await $fetch('/api/admin/logout', { method: 'POST' })
+    authenticated.value = false
+    notice.value = null
+  } catch (err) {
+    if (getStatusCode(err) === 401) {
+      authenticated.value = false
+      notice.value = null
+      return
+    }
+    notice.value = { type: 'error', text: extractErrorMessage(err, 'Шығу кезінде қате шықты.') }
+  }
 }
 
 async function saveChanges() {

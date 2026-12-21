@@ -111,7 +111,9 @@ function updateRating(item: { rating: number }, raw: string) {
 function updateWaveform(item: MutableAudioReviewItem, raw: string) {
   const nums = raw
     .split(',')
-    .map((part) => Number(part.trim()))
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => Number(part))
     .filter((n) => Number.isFinite(n))
     .map((n) => Math.min(100, Math.max(0, Math.round(n))))
   if (nums.length > 0) {
