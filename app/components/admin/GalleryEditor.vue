@@ -35,9 +35,9 @@ function addCluster() {
     id: makeId('cluster'),
     layout: 'portrait-left',
     tiles: [
-      { id: makeId('tile'), image: '/media/gallery/workshop.webp', alt: 'Галерея суреті 1', span: 'row-2' },
-      { id: makeId('tile'), image: '/media/gallery/bowl.webp', alt: 'Галерея суреті 2' },
-      { id: makeId('tile'), image: '/media/gallery/vase.webp', alt: 'Галерея суреті 3' },
+      { id: makeId('tile'), image: '/media/gallery-workshop.webp', alt: 'Галерея суреті 1', span: 'row-2' },
+      { id: makeId('tile'), image: '/media/gallery-bowl.webp', alt: 'Галерея суреті 2' },
+      { id: makeId('tile'), image: '/media/gallery-vase.webp', alt: 'Галерея суреті 3' },
     ],
   }
   clusters.value.push(cluster)
@@ -146,20 +146,18 @@ function updateVideo(tile: GalleryTile, value: string) {
           class="space-y-2.5 rounded-xl border border-white/10 bg-espresso/55 p-3.5"
         >
           <p class="text-xs font-medium text-gold/90">Плитка {{ tIdx + 1 }}</p>
-          <div>
-            <label :class="labelClass">Сурет (poster) жолы</label>
-            <input v-model="tile.image" type="text" :class="inputClass">
-          </div>
-          <div>
-            <label :class="labelClass">Видео жолы (міндетті емес)</label>
-            <input
-              :value="tile.video ?? ''"
-              type="text"
-              placeholder="/media/hero/..."
-              :class="inputClass"
-              @input="updateVideo(tile, ($event.target as HTMLInputElement).value)"
-            >
-          </div>
+          <AdminMediaField
+            v-model="tile.image"
+            label="Сурет (poster)"
+            accept="image"
+          />
+          <AdminMediaField
+            :model-value="tile.video ?? ''"
+            label="Видео (міндетті емес)"
+            accept="video"
+            optional
+            @update:model-value="updateVideo(tile, $event)"
+          />
           <div>
             <label :class="labelClass">Alt сипаттама</label>
             <input v-model="tile.alt" type="text" :class="inputClass">

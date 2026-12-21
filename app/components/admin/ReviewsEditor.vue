@@ -40,8 +40,8 @@ function addReview() {
       sessionLabel: 'Жұптық сеанс',
       rating: 5,
       duration: '0:20',
-      poster: '/media/reviews/video-1-poster.webp',
-      video: '/media/reviews/video-1.mp4',
+      poster: '/media/reviews-video-1-poster.webp',
+      video: '/media/reviews-video-1.mp4',
       quote: 'Пікір мәтіні',
       instagram: '@guest',
       phone: '',
@@ -55,8 +55,8 @@ function addReview() {
       sessionLabel: 'Жеке сеанс',
       rating: 5,
       duration: '0:15',
-      avatar: '/media/reviews/avatar-nurlan.webp',
-      audio: '/media/hero/asmr-wheel.mp3',
+      avatar: '/media/reviews-avatar-nurlan.webp',
+      audio: '/media/hero-asmr-wheel.mp3',
       quote: 'Пікір мәтіні',
       instagram: '@guest',
       phone: '',
@@ -67,7 +67,7 @@ function addReview() {
       id: makeId('whatsapp'),
       kind: 'whatsapp',
       author: 'Жаңа қонақ',
-      avatar: '/media/reviews/avatar-aruzhan.webp',
+      avatar: '/media/reviews-avatar-aruzhan.webp',
       quote: 'Пікір мәтіні',
       time: '12:00 PM',
       instagram: '@guest',
@@ -150,8 +150,11 @@ function setOptionalText(obj: { eyebrow?: string; href?: string }, key: 'eyebrow
   <div class="space-y-6">
     <!-- Background -->
     <div class="rounded-2xl border border-white/12 bg-espresso-soft/75 p-4 sm:p-5">
-      <label :class="labelClass">Пікірлер бөлімінің фоны</label>
-      <input v-model="reviews.background" type="text" :class="inputClass">
+      <AdminMediaField
+        v-model="reviews.background"
+        label="Пікірлер бөлімінің фон суреті"
+        accept="image"
+      />
     </div>
 
     <!-- Reviews list -->
@@ -264,13 +267,9 @@ function setOptionalText(obj: { eyebrow?: string; href?: string }, key: 'eyebrow
               <label :class="labelClass">Телефон</label>
               <input v-model="item.phone" type="text" :class="inputClass">
             </div>
-            <div>
-              <label :class="labelClass">Poster суреті</label>
-              <input v-model="item.poster" type="text" :class="inputClass">
-            </div>
-            <div>
-              <label :class="labelClass">Видео жолы</label>
-              <input v-model="item.video" type="text" :class="inputClass">
+            <div class="sm:col-span-2 lg:col-span-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
+              <AdminMediaField v-model="item.poster" label="Poster суреті" accept="image" />
+              <AdminMediaField v-model="item.video" label="Видео" accept="video" />
             </div>
           </template>
 
@@ -307,13 +306,9 @@ function setOptionalText(obj: { eyebrow?: string; href?: string }, key: 'eyebrow
               <label :class="labelClass">Телефон</label>
               <input v-model="item.phone" type="text" :class="inputClass">
             </div>
-            <div>
-              <label :class="labelClass">Аватар</label>
-              <input v-model="item.avatar" type="text" :class="inputClass">
-            </div>
-            <div>
-              <label :class="labelClass">Аудио жолы</label>
-              <input v-model="item.audio" type="text" :class="inputClass">
+            <div class="sm:col-span-2 lg:col-span-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
+              <AdminMediaField v-model="item.avatar" label="Аватар" accept="image" />
+              <AdminMediaField v-model="item.audio" label="Аудио" accept="audio" />
             </div>
             <div class="sm:col-span-2 lg:col-span-3">
               <label :class="labelClass">Толқын (0–100 сандары үтір арқылы)</label>
@@ -331,9 +326,8 @@ function setOptionalText(obj: { eyebrow?: string; href?: string }, key: 'eyebrow
               <label :class="labelClass">Уақыты (мысалы: 12:32 PM)</label>
               <input v-model="item.time" type="text" :class="inputClass">
             </div>
-            <div>
-              <label :class="labelClass">Аватар</label>
-              <input v-model="item.avatar" type="text" :class="inputClass">
+            <div class="sm:col-span-2 lg:col-span-3">
+              <AdminMediaField v-model="item.avatar" label="Аватар" accept="image" />
             </div>
             <div>
               <label :class="labelClass">Instagram</label>

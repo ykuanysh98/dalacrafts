@@ -40,6 +40,7 @@ const TABS: readonly { id: AdminTabId; label: string }[] = [
 ]
 
 const { setConfig } = useSiteConfig()
+const { fetchLibrary, setDraftUsedNames } = useMediaLibrary()
 
 useSeoMeta({
   title: 'Админ панель — DALACRAFTS',
@@ -67,6 +68,10 @@ const labelClass = 'mb-1.5 block text-xs font-medium text-ivory-muted'
 
 const isDirty = computed(() => JSON.stringify(draft.value) !== savedSnapshot.value)
 
+watchEffect(() => {
+  setDraftUsedNames(collectDraftMediaNames(draft.value))
+})
+
 function extractErrorMessage(err: unknown, fallback: string): string {
   const e = err as ApiErrorShape | null
   return e?.data?.message || e?.data?.statusMessage || e?.statusMessage || e?.message || fallback
@@ -87,6 +92,7 @@ function applyLoadedConfig(data: SiteConfig) {
 async function fetchLatestContent() {
   const data = await $fetch<SiteConfig>('/api/content')
   applyLoadedConfig(data)
+  await fetchLibrary()
 }
 
 async function checkSession() {
@@ -153,6 +159,7 @@ async function saveChanges() {
       body: cloneSiteConfig(draft.value),
     })
     applyLoadedConfig(saved)
+    await fetchLibrary().catch(() => {})
     notice.value = { type: 'success', text: 'Өзгерістер сәтті сақталды және сайтта жаңартылды.' }
   } catch (err) {
     if (getStatusCode(err) === 401) {
@@ -175,6 +182,7 @@ async function resetDefaults() {
   try {
     const defaults = await $fetch<SiteConfig>('/api/content/reset', { method: 'POST' })
     applyLoadedConfig(defaults)
+    await fetchLibrary().catch(() => {})
     notice.value = { type: 'success', text: 'Барлық деректер әдепкі күйге қайтарылды.' }
   } catch (err) {
     if (getStatusCode(err) === 401) {
@@ -192,8 +200,8 @@ function addHeroRoom() {
   draft.value.heroRooms.push({
     id: `room-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
     label: 'Жаңа зал',
-    video: '/media/hero/pottery-wheel.mp4',
-    panorama360: '/media/hero/studio-360.webp',
+    video: '/media/hero-pottery-wheel.mp4',
+    panorama360: '/media/hero-studio-360.webp',
   })
 }
 
@@ -480,24 +488,30 @@ onBeforeUnmount(() => {
                   <label :class="labelClass">Kaspi QR сілтемесі (міндетті емес)</label>
                   <input v-model="draft.contacts.kaspiQrUrl" type="text" :class="inputClass">
                 </div>
-                <div>
-                  <label :class="labelClass">Kaspi QR сурет жолы (міндетті емес)</label>
-                  <input v-model="draft.contacts.kaspiQrImage" type="text" :class="inputClass">
+                <div class="sm:col-span-2">
+                  <AdminMediaField
+                    v-model="draft.contacts.kaspiQrImage"
+                    label="Kaspi QR суреті"
+                    accept="image"
+                    optional
+                  />
                 </div>
               </div>
             </div>
 
             <div class="rounded-2xl border border-white/12 bg-espresso-soft/75 p-4 sm:p-5">
-              <h2 class="mb-4 text-sm font-semibold text-white">Басты экран медиа жолдары</h2>
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label :class="labelClass">Hero poster суреті</label>
-                  <input v-model="draft.media.hero.poster" type="text" :class="inputClass">
-                </div>
-                <div>
-                  <label :class="labelClass">ASMR аудио файлы</label>
-                  <input v-model="draft.media.hero.asmrAudio" type="text" :class="inputClass">
-                </div>
+              <h2 class="mb-4 text-sm font-semibold text-white">Басты экран медиа файлдары</h2>
+              <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <AdminMediaField
+                  v-model="draft.media.hero.poster"
+                  label="Hero poster суреті"
+                  accept="image"
+                />
+                <AdminMediaField
+                  v-model="draft.media.hero.asmrAudio"
+                  label="ASMR аудио файлы"
+                  accept="audio"
+                />
               </div>
             </div>
           </section>
@@ -554,19 +568,13 @@ onBeforeUnmount(() => {
                   </button>
                 </div>
               </div>
-              <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-                <div>
+              <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div class="lg:col-span-2">
                   <label :class="labelClass">Атауы</label>
                   <input v-model="room.label" type="text" :class="inputClass">
                 </div>
-                <div>
-                  <label :class="labelClass">Видео жолы</label>
-                  <input v-model="room.video" type="text" :class="inputClass">
-                </div>
-                <div>
-                  <label :class="labelClass">360° панорама суреті</label>
-                  <input v-model="room.panorama360" type="text" :class="inputClass">
-                </div>
+                <AdminMediaField v-model="room.video" label="Зал видеосы" accept="video" />
+                <AdminMediaField v-model="room.panorama360" label="360° панорама суреті" accept="image" />
               </div>
             </article>
           </section>
@@ -587,14 +595,10 @@ onBeforeUnmount(() => {
                 </span>
                 <span class="text-sm font-medium text-white">{{ item.label }}</span>
               </div>
-              <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label :class="labelClass">Атауы</label>
                   <input v-model="item.label" type="text" :class="inputClass">
-                </div>
-                <div>
-                  <label :class="labelClass">Сурет жолы</label>
-                  <input v-model="item.image" type="text" :class="inputClass">
                 </div>
                 <div>
                   <label :class="labelClass">Басқанда өтетін бөлім</label>
@@ -603,6 +607,9 @@ onBeforeUnmount(() => {
                       {{ sec === '#packages' ? 'Пакеттер (#packages)' : 'Бронь (#booking)' }}
                     </option>
                   </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <AdminMediaField v-model="item.image" label="Суреті" accept="image" />
                 </div>
               </div>
             </article>
@@ -679,8 +686,11 @@ onBeforeUnmount(() => {
             </div>
 
             <div class="rounded-2xl border border-white/12 bg-espresso-soft/75 p-4 sm:p-5">
-              <label :class="labelClass">Бронь бөлімінің фон суреті</label>
-              <input v-model="draft.booking.background" type="text" :class="inputClass">
+              <AdminMediaField
+                v-model="draft.booking.background"
+                label="Бронь бөлімінің фон суреті"
+                accept="image"
+              />
             </div>
           </section>
 

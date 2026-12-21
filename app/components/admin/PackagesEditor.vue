@@ -25,7 +25,7 @@ function addTariff() {
     id: makeId(`${activeGroupId.value}-tariff`),
     label: 'Жаңа тариф',
     price: 0,
-    video: '/media/hero/pottery-wheel.mp4',
+    video: '/media/hero-pottery-wheel.mp4',
     duration: '90 мин',
     guests: '2 адам',
     features: [],
@@ -194,9 +194,12 @@ function toNonNegativeNumber(value: string): number {
             <label :class="labelClass">Қонақ саны</label>
             <input v-model="tariff.guests" type="text" :class="inputClass" placeholder="2 адам">
           </div>
-          <div class="sm:col-span-2">
-            <label :class="labelClass">Видео жолы (URL немесе /media/...)</label>
-            <input v-model="tariff.video" type="text" :class="inputClass">
+          <div class="sm:col-span-2 lg:col-span-3">
+            <AdminMediaField
+              v-model="tariff.video"
+              label="Тариф видеосы"
+              accept="video"
+            />
           </div>
         </div>
 

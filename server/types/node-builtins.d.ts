@@ -36,19 +36,39 @@ declare module 'node:crypto' {
   export function randomUUID(): string
 }
 
+declare module 'node:fs' {
+  export function createReadStream(path: string, options?: { start?: number; end?: number }): unknown
+  export function rmSync(path: string, options?: { recursive?: boolean; force?: boolean }): void
+}
+
 declare module 'node:fs/promises' {
+  export interface FileStats {
+    size: number
+    mtimeMs: number
+    mtime: Date
+    isFile(): boolean
+    isDirectory(): boolean
+  }
+  export function copyFile(src: string, dest: string): Promise<void>
   export function mkdir(path: string, options?: { recursive?: boolean }): Promise<string | undefined>
+  export function readdir(path: string): Promise<string[]>
   export function readFile(path: string, encoding: 'utf8'): Promise<string>
-  export function writeFile(path: string, data: string, encoding: 'utf8'): Promise<void>
   export function rename(oldPath: string, newPath: string): Promise<void>
+  export function rm(path: string, options?: { recursive?: boolean; force?: boolean }): Promise<void>
+  export function stat(path: string): Promise<FileStats>
   export function unlink(path: string): Promise<void>
+  export function writeFile(path: string, data: string, encoding: 'utf8'): Promise<void>
+  export function writeFile(path: string, data: Uint8Array): Promise<void>
 }
 
 declare module 'node:path' {
   const path: {
+    sep: string
+    basename(p: string): string
     dirname(p: string): string
+    extname(p: string): string
+    join(...paths: string[]): string
     resolve(...paths: string[]): string
   }
   export default path
 }
-

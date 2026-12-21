@@ -68,14 +68,16 @@ function movePillar(index: number, delta: -1 | 1) {
           <label :class="labelClass">Негізгі тақырып</label>
           <textarea v-model="whyUs.heading" rows="2" :class="inputClass" />
         </div>
-        <div>
-          <label :class="labelClass">Фон суреті</label>
-          <input v-model="whyUs.background" type="text" :class="inputClass">
-        </div>
-        <div>
-          <label :class="labelClass">Аудио файл жолы</label>
-          <input v-model="whyUs.audio" type="text" :class="inputClass">
-        </div>
+        <AdminMediaField
+          v-model="whyUs.background"
+          label="Фон суреті"
+          accept="image"
+        />
+        <AdminMediaField
+          v-model="whyUs.audio"
+          label="Аудио файл"
+          accept="audio"
+        />
       </div>
     </div>
 

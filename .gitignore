@@ -21,3 +21,6 @@ logs
 .idea
 .vscode
 
+# Shared admin media library (only selected files are synced to public/media)
+/media-library
+

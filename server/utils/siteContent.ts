@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { isSafeMediaFilename, normalizeLegacyMediaPath } from './mediaLibrary'
 import {
   ADDON_IDS,
   AUDIENCE_IDS,
@@ -110,6 +111,28 @@ function expectUrlOrPath(value: unknown, label: string, allowEmpty = false): str
   return raw
 }
 
+function expectMediaPath(
+  value: unknown,
+  label: string,
+  allowEmpty = false,
+  migrateLegacy = false,
+): string {
+  let raw = expectString(value, label, allowEmpty, true)
+  if (raw === '') return ''
+  if (migrateLegacy) raw = normalizeLegacyMediaPath(raw)
+  if (raw.startsWith('/')) {
+    if (!raw.startsWith('/media/')) {
+      fail(`${label}: медиа жолы /media/<файл> немесе http(s):// сілтемесі болуы тиіс.`)
+    }
+    const filename = raw.slice('/media/'.length)
+    if (!isSafeMediaFilename(filename)) {
+      fail(`${label}: жарамсыз медиа файл атауы (ішкі папкалар мен SVG рұқсат етілмейді).`)
+    }
+    return `/media/${filename}`
+  }
+  return expectUrlOrPath(raw, label, allowEmpty)
+}
+
 function expectBoolean(value: unknown, label: string): boolean {
   if (typeof value !== 'boolean') fail(`${label}: true/false болуы тиіс.`)
   return value
@@ -129,14 +152,19 @@ function expectEnum<T extends string>(value: unknown, allowed: readonly T[], lab
   return value as T
 }
 
-function parseGalleryTile(input: unknown, label: string, seenIds: Set<string>): GalleryTile {
+function parseGalleryTile(
+  input: unknown,
+  label: string,
+  seenIds: Set<string>,
+  migrateLegacy: boolean,
+): GalleryTile {
   const obj = expectRecord(input, label)
   const id = expectId(obj.id, `${label}.id`, seenIds)
-  const image = expectUrlOrPath(obj.image, `${label}.image`)
+  const image = expectMediaPath(obj.image, `${label}.image`, false, migrateLegacy)
   const alt = expectString(obj.alt, `${label}.alt`)
   const tile: GalleryTile = { id, image, alt }
   if (obj.video !== undefined && obj.video !== '') {
-    tile.video = expectUrlOrPath(obj.video, `${label}.video`, true)
+    tile.video = expectMediaPath(obj.video, `${label}.video`, true, migrateLegacy)
   }
   if (obj.span !== undefined && obj.span !== '') {
     tile.span = expectEnum<GalleryTileSpan>(obj.span, GALLERY_TILE_SPANS, `${label}.span`)
@@ -144,7 +172,12 @@ function parseGalleryTile(input: unknown, label: string, seenIds: Set<string>): 
   return tile
 }
 
-function parseReviewItem(input: unknown, idx: number, seenIds: Set<string>): MutableReviewItem {
+function parseReviewItem(
+  input: unknown,
+  idx: number,
+  seenIds: Set<string>,
+  migrateLegacy: boolean,
+): MutableReviewItem {
   const label = `reviews.items[${idx}]`
   const obj = expectRecord(input, label)
   const id = expectId(obj.id, `${label}.id`, seenIds)
@@ -162,8 +195,8 @@ function parseReviewItem(input: unknown, idx: number, seenIds: Set<string>): Mut
         sessionLabel: expectString(obj.sessionLabel, `${label}.sessionLabel`),
         rating: expectNumber(obj.rating, `${label}.rating`, 1, 5),
         duration: expectString(obj.duration, `${label}.duration`),
-        poster: expectUrlOrPath(obj.poster, `${label}.poster`),
-        video: expectUrlOrPath(obj.video, `${label}.video`),
+        poster: expectMediaPath(obj.poster, `${label}.poster`, false, migrateLegacy),
+        video: expectMediaPath(obj.video, `${label}.video`, false, migrateLegacy),
         instagram: expectString(obj.instagram, `${label}.instagram`, true),
         phone: expectString(obj.phone, `${label}.phone`, true),
       }
@@ -182,8 +215,8 @@ function parseReviewItem(input: unknown, idx: number, seenIds: Set<string>): Mut
         sessionLabel: expectString(obj.sessionLabel, `${label}.sessionLabel`),
         rating: expectNumber(obj.rating, `${label}.rating`, 1, 5),
         duration: expectString(obj.duration, `${label}.duration`),
-        avatar: expectUrlOrPath(obj.avatar, `${label}.avatar`),
-        audio: expectUrlOrPath(obj.audio, `${label}.audio`),
+        avatar: expectMediaPath(obj.avatar, `${label}.avatar`, false, migrateLegacy),
+        audio: expectMediaPath(obj.audio, `${label}.audio`, false, migrateLegacy),
         instagram: expectString(obj.instagram, `${label}.instagram`, true),
         phone: expectString(obj.phone, `${label}.phone`, true),
         waveform,
@@ -195,7 +228,7 @@ function parseReviewItem(input: unknown, idx: number, seenIds: Set<string>): Mut
         kind: 'whatsapp',
         author,
         quote,
-        avatar: expectUrlOrPath(obj.avatar, `${label}.avatar`),
+        avatar: expectMediaPath(obj.avatar, `${label}.avatar`, false, migrateLegacy),
         time: expectString(obj.time, `${label}.time`),
         instagram: expectString(obj.instagram, `${label}.instagram`, true),
         phone: expectString(obj.phone, `${label}.phone`, true),
@@ -215,7 +248,11 @@ function parseReviewItem(input: unknown, idx: number, seenIds: Set<string>): Mut
   }
 }
 
-export function validateSiteContent(input: unknown): ValidationResult {
+export function validateSiteContent(
+  input: unknown,
+  options?: { migrateLegacyMedia?: boolean },
+): ValidationResult {
+  const migrateLegacy = Boolean(options?.migrateLegacyMedia)
   try {
     const root = expectRecord(input, 'content')
 
@@ -237,7 +274,7 @@ export function validateSiteContent(input: unknown): ValidationResult {
       instagramUrl: expectUrlOrPath(contactsRaw.instagramUrl, 'contacts.instagramUrl'),
       tiktokUrl: expectUrlOrPath(contactsRaw.tiktokUrl, 'contacts.tiktokUrl'),
       kaspiQrUrl: expectUrlOrPath(contactsRaw.kaspiQrUrl, 'contacts.kaspiQrUrl', true),
-      kaspiQrImage: expectUrlOrPath(contactsRaw.kaspiQrImage, 'contacts.kaspiQrImage', true),
+      kaspiQrImage: expectMediaPath(contactsRaw.kaspiQrImage, 'contacts.kaspiQrImage', true, migrateLegacy),
       workingHours: expectString(contactsRaw.workingHours, 'contacts.workingHours'),
     }
 
@@ -247,8 +284,8 @@ export function validateSiteContent(input: unknown): ValidationResult {
       return {
         id: expectId(obj.id, `heroRooms[${idx}].id`, roomIds),
         label: expectString(obj.label, `heroRooms[${idx}].label`),
-        video: expectUrlOrPath(obj.video, `heroRooms[${idx}].video`),
-        panorama360: expectUrlOrPath(obj.panorama360, `heroRooms[${idx}].panorama360`),
+        video: expectMediaPath(obj.video, `heroRooms[${idx}].video`, false, migrateLegacy),
+        panorama360: expectMediaPath(obj.panorama360, `heroRooms[${idx}].panorama360`, false, migrateLegacy),
       }
     })
     if (heroRoomsList.length === 0) fail('heroRooms: кем дегенде 1 зал болуы тиіс.')
@@ -263,7 +300,7 @@ export function validateSiteContent(input: unknown): ValidationResult {
       return {
         id,
         label: expectString(obj.label, `audienceOptions[${idx}].label`),
-        image: expectUrlOrPath(obj.image, `audienceOptions[${idx}].image`),
+        image: expectMediaPath(obj.image, `audienceOptions[${idx}].image`, false, migrateLegacy),
         targetSection: expectEnum<'#packages' | '#booking'>(
           obj.targetSection,
           TARGET_SECTIONS,
@@ -303,7 +340,7 @@ export function validateSiteContent(input: unknown): ValidationResult {
             id: expectId(tObj.id, `${tLabel}.id`, seenTariffIds),
             label: expectString(tObj.label, `${tLabel}.label`),
             price: expectNumber(tObj.price, `${tLabel}.price`, 0, MAX_PRICE),
-            video: expectUrlOrPath(tObj.video, `${tLabel}.video`),
+            video: expectMediaPath(tObj.video, `${tLabel}.video`, false, migrateLegacy),
             duration: expectString(tObj.duration, `${tLabel}.duration`),
             guests: expectString(tObj.guests, `${tLabel}.guests`),
             features,
@@ -346,15 +383,15 @@ export function validateSiteContent(input: unknown): ValidationResult {
     const whyUs: SiteConfig['whyUs'] = {
       eyebrow: expectString(whyRaw.eyebrow, 'whyUs.eyebrow'),
       heading: expectString(whyRaw.heading, 'whyUs.heading'),
-      background: expectUrlOrPath(whyRaw.background, 'whyUs.background'),
-      audio: expectUrlOrPath(whyRaw.audio, 'whyUs.audio'),
+      background: expectMediaPath(whyRaw.background, 'whyUs.background', false, migrateLegacy),
+      audio: expectMediaPath(whyRaw.audio, 'whyUs.audio', false, migrateLegacy),
       audioDuration: expectString(whyRaw.audioDuration, 'whyUs.audioDuration'),
       pillars: pillarsList as [WhyPillarItem, ...WhyPillarItem[]],
     }
 
     const bookingRaw = expectRecord(root.booking, 'booking')
     const booking: SiteConfig['booking'] = {
-      background: expectUrlOrPath(bookingRaw.background, 'booking.background'),
+      background: expectMediaPath(bookingRaw.background, 'booking.background', false, migrateLegacy),
     }
 
     const clusterIds = new Set<string>()
@@ -369,9 +406,9 @@ export function validateSiteContent(input: unknown): ValidationResult {
           id: expectId(obj.id, `${cLabel}.id`, clusterIds),
           layout: expectEnum<GalleryClusterLayout>(obj.layout, GALLERY_CLUSTER_LAYOUTS, `${cLabel}.layout`),
           tiles: [
-            parseGalleryTile(tilesRaw[0], `${cLabel}.tiles[0]`, tileIds),
-            parseGalleryTile(tilesRaw[1], `${cLabel}.tiles[1]`, tileIds),
-            parseGalleryTile(tilesRaw[2], `${cLabel}.tiles[2]`, tileIds),
+            parseGalleryTile(tilesRaw[0], `${cLabel}.tiles[0]`, tileIds, migrateLegacy),
+            parseGalleryTile(tilesRaw[1], `${cLabel}.tiles[1]`, tileIds, migrateLegacy),
+            parseGalleryTile(tilesRaw[2], `${cLabel}.tiles[2]`, tileIds, migrateLegacy),
           ],
         }
       },
@@ -380,7 +417,7 @@ export function validateSiteContent(input: unknown): ValidationResult {
     const reviewsRaw = expectRecord(root.reviews, 'reviews')
     const reviewIds = new Set<string>()
     const reviewItems = expectArray(reviewsRaw.items, 'reviews.items').map((item, idx) =>
-      parseReviewItem(item, idx, reviewIds),
+      parseReviewItem(item, idx, reviewIds, migrateLegacy),
     )
     const socialIds = new Set<string>()
     const socialCards = expectArray(reviewsRaw.socialCards, 'reviews.socialCards').map(
@@ -411,7 +448,7 @@ export function validateSiteContent(input: unknown): ValidationResult {
       },
     )
     const reviews: SiteConfig['reviews'] = {
-      background: expectUrlOrPath(reviewsRaw.background, 'reviews.background'),
+      background: expectMediaPath(reviewsRaw.background, 'reviews.background', false, migrateLegacy),
       items: reviewItems,
       socialCards,
     }
@@ -431,8 +468,8 @@ export function validateSiteContent(input: unknown): ValidationResult {
     const heroMediaRaw = expectRecord(mediaRaw.hero, 'media.hero')
     const media: SiteConfig['media'] = {
       hero: {
-        poster: expectUrlOrPath(heroMediaRaw.poster, 'media.hero.poster'),
-        asmrAudio: expectUrlOrPath(heroMediaRaw.asmrAudio, 'media.hero.asmrAudio'),
+        poster: expectMediaPath(heroMediaRaw.poster, 'media.hero.poster', false, migrateLegacy),
+        asmrAudio: expectMediaPath(heroMediaRaw.asmrAudio, 'media.hero.asmrAudio', false, migrateLegacy),
       },
     }
 
@@ -476,7 +513,7 @@ export async function readSiteContent(): Promise<SiteConfig> {
 
   try {
     const parsed: unknown = JSON.parse(raw)
-    const validated = validateSiteContent(parsed)
+    const validated = validateSiteContent(parsed, { migrateLegacyMedia: true })
     if (!validated.ok) {
       console.error('[siteContent] Invalid stored content, falling back to defaults:', validated.error)
       return cloneSiteConfig(SITE_CONFIG)
