@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { SITE_CONFIG, type HeroRoomId } from '~/data/siteConfig'
+import type { HeroRoomId } from '~/data/siteConfig'
+
+const { config: siteConfig } = useSiteConfig()
 
 const StudioTourModal = defineAsyncComponent(
   () => import('~/components/hero/StudioTourModal.vue'),
 )
 
 const ASMR_MEDIA_ID = 'hero-asmr'
-const heroMedia = SITE_CONFIG.media.hero
+const heroMedia = computed(() => siteConfig.value.media.hero)
 
 const { register, activate, deactivate, isActive } = useMediaController()
 
@@ -16,10 +18,10 @@ const asmrAudioRef = ref<HTMLAudioElement | null>(null)
 
 const isTourOpen = ref(false)
 const isMobileMenuOpen = ref(false)
-const activeRoomId = ref<HeroRoomId>(SITE_CONFIG.heroRooms[0].id)
+const activeRoomId = ref<HeroRoomId>(siteConfig.value.heroRooms[0].id)
 
 const activeRoom = computed(
-  () => SITE_CONFIG.heroRooms.find((room) => room.id === activeRoomId.value) ?? SITE_CONFIG.heroRooms[0],
+  () => siteConfig.value.heroRooms.find((room) => room.id === activeRoomId.value) ?? siteConfig.value.heroRooms[0],
 )
 
 const isAsmrPlaying = computed(() => isActive(ASMR_MEDIA_ID))
@@ -126,7 +128,7 @@ onBeforeUnmount(() => {
         :key="activeRoom.id"
         ref="videoRef"
         :src="activeRoom.video"
-        :poster="activeRoom.id === SITE_CONFIG.heroRooms[0].id ? heroMedia.poster : undefined"
+        :poster="activeRoom.id === siteConfig.heroRooms[0].id ? heroMedia.poster : undefined"
         autoplay
         muted
         loop
@@ -151,7 +153,7 @@ onBeforeUnmount(() => {
     <a
       href="#workshop"
       class="absolute top-6 left-5 z-40 inline-flex items-center gap-2.5 drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)] transition hover:opacity-90 md:top-8 md:left-6 lg:left-8"
-      @click="selectRoom(SITE_CONFIG.heroRooms[0].id)"
+      @click="selectRoom(siteConfig.heroRooms[0].id)"
     >
       <svg
         aria-hidden="true"
@@ -174,7 +176,7 @@ onBeforeUnmount(() => {
         />
       </svg>
       <span class="font-display text-lg font-semibold tracking-[0.22em] text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.95),0_0_4px_rgba(0,0,0,0.75)] sm:text-xl">
-        {{ SITE_CONFIG.brand.name }}
+        {{ siteConfig.brand.name }}
       </span>
     </a>
 
@@ -216,18 +218,18 @@ onBeforeUnmount(() => {
         @click.self="isMobileMenuOpen = false"
       >
         <ul class="w-full space-y-5">
-          <li v-for="room in SITE_CONFIG.heroRooms" :key="room.id">
+          <li v-for="room in siteConfig.heroRooms" :key="room.id">
             <button
               type="button"
-              :aria-pressed="activeRoomId === room.id"
+              :aria-pressed="activeRoom.id === room.id"
               class="flex w-full cursor-pointer items-center gap-3 pr-6 text-left text-base tracking-wide [text-shadow:0_1px_2px_rgba(0,0,0,0.95),0_0_4px_rgba(0,0,0,0.75)] transition"
-              :class="activeRoomId === room.id ? 'font-medium text-white' : 'text-white/65 hover:text-white'"
+              :class="activeRoom.id === room.id ? 'font-medium text-white' : 'text-white/65 hover:text-white'"
               @click="selectRoom(room.id)"
             >
               <span class="flex w-12 shrink-0 justify-end">
                 <span
                   class="h-px transition-all duration-300"
-                  :class="activeRoomId === room.id ? 'w-full bg-white' : 'w-5 bg-white/40'"
+                  :class="activeRoom.id === room.id ? 'w-full bg-white' : 'w-5 bg-white/40'"
                 />
               </span>
               <span>{{ room.label }}</span>
@@ -243,19 +245,19 @@ onBeforeUnmount(() => {
       class="absolute top-[48%] left-0 z-20 hidden w-[var(--grid-left)] md:block"
     >
       <ul class="space-y-3.5">
-        <li v-for="room in SITE_CONFIG.heroRooms" :key="room.id">
+        <li v-for="room in siteConfig.heroRooms" :key="room.id">
           <button
             type="button"
-            :aria-pressed="activeRoomId === room.id"
+            :aria-pressed="activeRoom.id === room.id"
             class="group flex w-full cursor-pointer items-center gap-3 pr-3 text-left text-sm leading-snug tracking-wide drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)] [text-shadow:0_1px_2px_rgba(0,0,0,0.95),0_0_4px_rgba(0,0,0,0.75)] transition"
-            :class="activeRoomId === room.id ? 'font-medium text-white' : 'text-white/75 hover:text-white'"
+            :class="activeRoom.id === room.id ? 'font-medium text-white' : 'text-white/75 hover:text-white'"
             @click="selectRoom(room.id)"
           >
             <span class="flex w-12 shrink-0 justify-end">
               <span
                 class="h-px transition-all duration-300"
                 :class="
-                  activeRoomId === room.id
+                  activeRoom.id === room.id
                     ? 'w-full bg-white'
                     : 'w-5 bg-white/45 group-hover:w-8 group-hover:bg-white/85'
                 "

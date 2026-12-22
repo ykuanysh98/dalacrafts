@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { SITE_CONFIG } from '~/data/siteConfig'
+const { config: siteConfig } = useSiteConfig()
 
 useSeoMeta({
-  title: `${SITE_CONFIG.brand.name} — Алматыдағы қыш шеберханасы`,
+  title: () => `${siteConfig.value.brand.name} — Алматыдағы қыш шеберханасы`,
   description:
     'Қолмен жасалған жылулық. Тірі саз, жанды кеңістік. Алматыдағы қыш шеберханасына онлайн жазылу.',
 })

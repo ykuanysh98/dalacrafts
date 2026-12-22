@@ -1,3 +1,6 @@
+/// <reference path="./server/types/node-builtins.d.ts" />
+import { rmSync } from 'node:fs'
+import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineNuxtConfig({
@@ -8,6 +11,14 @@ export default defineNuxtConfig({
 
   vite: {
     plugins: [tailwindcss()],
+  },
+
+  hooks: {
+    'nitro:build:public-assets'(nitro) {
+      // Remove copied public/media from build output so all /media/:name requests
+      // pass through server/routes/media/[name].get.ts (enforcing live selected-only access).
+      rmSync(path.resolve(nitro.options.output.publicDir, 'media'), { recursive: true, force: true })
+    },
   },
 
   app: {

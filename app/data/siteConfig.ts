@@ -1,8 +1,22 @@
 export type AudienceId = 'couple' | 'solo' | 'friends' | 'family' | 'gift'
 export type PackageId = AudienceId
 export type BookingMode = 'self' | 'gift'
-export type TimeSlot = '12:00' | '14:00' | '16:30' | '19:30'
+export type TimeSlot = string
 export type BookingAddonId = 'coloredGlaze' | 'photoVideo' | 'romanticTable'
+
+export const AUDIENCE_IDS = ['couple', 'solo', 'friends', 'family', 'gift'] as const satisfies readonly AudienceId[]
+export const ADDON_IDS = ['coloredGlaze', 'photoVideo', 'romanticTable'] as const satisfies readonly BookingAddonId[]
+export const TARGET_SECTIONS = ['#packages', '#booking'] as const
+export const WHY_PILLAR_ICONS = ['clay', 'master', 'mug', 'apron', 'emotion', 'gift'] as const
+export const GALLERY_CLUSTER_LAYOUTS = [
+  'portrait-left',
+  'wide-top',
+  'portrait-right',
+  'portrait-wide-right',
+] as const
+export const GALLERY_TILE_SPANS = ['row-2', 'col-2'] as const
+export const REVIEW_KINDS = ['video', 'audio', 'whatsapp', '2gis'] as const
+export const SOCIAL_PLATFORM_IDS = ['instagram', 'tiktok', '2gis', 'google', 'guests'] as const
 
 export interface BookingAddon {
   id: BookingAddonId
@@ -18,7 +32,7 @@ export interface TariffFeature {
   defaultChecked: boolean
 }
 
-export type HeroRoomId = 'main-hall' | 'private-room' | 'romantic-room'
+export type HeroRoomId = string
 
 export interface HeroRoom {
   id: HeroRoomId
@@ -200,19 +214,19 @@ const GALLERY_CLUSTERS: readonly GalleryCluster[] = [
     tiles: [
       {
         id: 'date-evening',
-        image: '/media/gallery/date-evening.webp',
-        video: '/media/hero/private-room.mp4',
+        image: '/media/gallery-date-evening.webp',
+        video: '/media/hero-private-room.mp4',
         alt: 'DALACRAFTS шеберханасындағы жұптық кеш',
         span: 'row-2',
       },
       {
         id: 'friends',
-        image: '/media/gallery/friends.webp',
+        image: '/media/gallery-friends.webp',
         alt: 'Достармен қыш шеберлік сыныбы',
       },
       {
         id: 'birthday',
-        image: '/media/gallery/birthday.webp',
+        image: '/media/gallery-birthday.webp',
         alt: 'Шеберханадағы туған күн кеші',
       },
     ],
@@ -223,19 +237,19 @@ const GALLERY_CLUSTERS: readonly GalleryCluster[] = [
     tiles: [
       {
         id: 'shelf-overview',
-        image: '/media/gallery/shelf-overview.webp',
-        video: '/media/hero/romantic-room.mp4',
+        image: '/media/gallery-shelf-overview.webp',
+        video: '/media/hero-romantic-room.mp4',
         alt: 'Ағаш сөредегі дайын керамика бұйымдары',
         span: 'col-2',
       },
       {
         id: 'workshop',
-        image: '/media/gallery/workshop.webp',
+        image: '/media/gallery-workshop.webp',
         alt: 'Шебердің қонаққа көмектесу сәті',
       },
       {
         id: 'bowl',
-        image: '/media/gallery/bowl.webp',
+        image: '/media/gallery-bowl.webp',
         alt: 'Қолмен иленген саз тостағандар',
       },
     ],
@@ -246,19 +260,19 @@ const GALLERY_CLUSTERS: readonly GalleryCluster[] = [
     tiles: [
       {
         id: 'family',
-        image: '/media/gallery/family.webp',
+        image: '/media/gallery-family.webp',
         alt: 'Отбасылық шығармашылық кеш',
       },
       {
         id: 'clay-hands',
-        image: '/media/gallery/clay-hands.webp',
-        video: '/media/hero/pottery-wheel.mp4',
+        image: '/media/gallery-clay-hands.webp',
+        video: '/media/hero-pottery-wheel.mp4',
         alt: 'Қыш дөңгелегінде саз илеу процесі',
         span: 'row-2',
       },
       {
         id: 'glazing',
-        image: '/media/gallery/glazing.webp',
+        image: '/media/gallery-glazing.webp',
         alt: 'Керамиканы глазурьмен бояу сәті',
       },
     ],
@@ -269,18 +283,18 @@ const GALLERY_CLUSTERS: readonly GalleryCluster[] = [
     tiles: [
       {
         id: 'solo-focus',
-        image: '/media/gallery/solo-focus.webp',
+        image: '/media/gallery-solo-focus.webp',
         alt: 'Жеке қыш сеансындағы шығармашылық сәт',
         span: 'row-2',
       },
       {
         id: 'vase',
-        image: '/media/gallery/vase.webp',
+        image: '/media/gallery-vase.webp',
         alt: 'Қолдан жасалған керамикалық құмыралар',
       },
       {
         id: 'glazed-set',
-        image: '/media/gallery/glazed-set.webp',
+        image: '/media/gallery-glazed-set.webp',
         alt: 'Глазурьмен әрленген дайын ыдыстар',
       },
     ],
@@ -301,7 +315,7 @@ const REVIEW_ITEMS: readonly ReviewItem[] = [
     id: 'whatsapp-2',
     kind: 'whatsapp',
     author: 'Камила',
-    avatar: '/media/reviews/avatar-aruzhan.webp',
+    avatar: '/media/reviews-avatar-aruzhan.webp',
     quote: 'Қызымызбен отбасылық сеансқа келдік, екі сағаттың қалай өткенін байқамай қалдық! Міндетті түрде тағы келеміз.',
     time: '04:15 PM',
     instagram: '@kamila_almaty',
@@ -315,8 +329,8 @@ const REVIEW_ITEMS: readonly ReviewItem[] = [
     sessionLabel: 'Отбасымен',
     rating: 5,
     duration: '0:18',
-    avatar: '/media/reviews/avatar-nurlan.webp',
-    audio: '/media/hero/asmr-wheel.mp3',
+    avatar: '/media/reviews-avatar-nurlan.webp',
+    audio: '/media/hero-asmr-wheel.mp3',
     quote: 'Жұмыстан кейін миды демалдыруға таптырмас орын екен. Жеке бөлмесі өте тыныш.',
     instagram: '@ernar_s',
     phone: '+7 (708) 211-45-67',
@@ -330,8 +344,8 @@ const REVIEW_ITEMS: readonly ReviewItem[] = [
     sessionLabel: 'Жеке сеанс',
     rating: 5,
     duration: '0:21',
-    poster: '/media/reviews/video-1-poster.webp',
-    video: '/media/reviews/video-1.mp4',
+    poster: '/media/reviews-video-1-poster.webp',
+    video: '/media/reviews-video-1.mp4',
     quote: 'Өз қолыммен жасаған шыныаяқтан таңертең кофе ішу — бөлек бір ләззат екен!',
     instagram: '@dana.studio',
     phone: '+7 (747) 509-12-88',
@@ -344,8 +358,8 @@ const REVIEW_ITEMS: readonly ReviewItem[] = [
     sessionLabel: 'Жұптық кеш',
     rating: 5,
     duration: '0:19',
-    poster: '/media/reviews/video-2-poster.webp',
-    video: '/media/hero/romantic-room.mp4',
+    poster: '/media/reviews-video-2-poster.webp',
+    video: '/media/hero-romantic-room.mp4',
     quote: 'Кеш өте жылы өтті! Өзіміз жасаған қос кесені естелікке алып кеттік.',
     instagram: '@madina_arman',
     phone: '+7 (702) 418-90-14',
@@ -358,8 +372,8 @@ const REVIEW_ITEMS: readonly ReviewItem[] = [
     sessionLabel: 'Жұптық сеанс',
     rating: 5,
     duration: '0:24',
-    poster: '/media/reviews/video-1-poster.webp',
-    video: '/media/reviews/video-1.mp4',
+    poster: '/media/reviews-video-1-poster.webp',
+    video: '/media/reviews-video-1.mp4',
     quote: 'Алғаш рет келдік, атмосфера өте керемет болды! Шебер бәрін үйретті.',
     instagram: '@aigerim_k',
     phone: '+7 (707) 345-21-12',
@@ -372,8 +386,8 @@ const REVIEW_ITEMS: readonly ReviewItem[] = [
     sessionLabel: 'Жеке сеанс',
     rating: 5,
     duration: '0:15',
-    avatar: '/media/reviews/avatar-nurlan.webp',
-    audio: '/media/hero/asmr-wheel.mp3',
+    avatar: '/media/reviews-avatar-nurlan.webp',
+    audio: '/media/hero-asmr-wheel.mp3',
     quote: 'Ұстаз бәрін бабымен түсіндірді, өзім жасаған тостағанды әкеттім.',
     instagram: '@nurlan_clay',
     phone: '+7 (777) 888-22-33',
@@ -383,7 +397,7 @@ const REVIEW_ITEMS: readonly ReviewItem[] = [
     id: 'whatsapp-1',
     kind: 'whatsapp',
     author: 'Аружан',
-    avatar: '/media/reviews/avatar-aruzhan.webp',
+    avatar: '/media/reviews-avatar-aruzhan.webp',
     quote: 'Сәлеметсіз бе! Бүгін жұбайыммен бардық, өте ұнады! Ыдысымызды асыға күтеміз! Рақмет үлкен!',
     time: '12:32 PM',
     instagram: '@aruzhan_ceramics',
@@ -406,8 +420,8 @@ const REVIEW_ITEMS: readonly ReviewItem[] = [
     sessionLabel: 'Романтикалық кеш',
     rating: 5,
     duration: '0:22',
-    poster: '/media/reviews/video-2-poster.webp',
-    video: '/media/hero/romantic-room.mp4',
+    poster: '/media/reviews-video-2-poster.webp',
+    video: '/media/hero-romantic-room.mp4',
     quote: 'Майшам жарығы мен саз илеу — ең ерекше кездесу кешіміз болды!',
     instagram: '@asel_darkhan',
     phone: '+7 (701) 934-55-10',
@@ -420,8 +434,8 @@ const REVIEW_ITEMS: readonly ReviewItem[] = [
     sessionLabel: 'Сыйлық сертификаты',
     rating: 5,
     duration: '0:14',
-    avatar: '/media/reviews/avatar-nurlan.webp',
-    audio: '/media/hero/asmr-wheel.mp3',
+    avatar: '/media/reviews-avatar-nurlan.webp',
+    audio: '/media/hero-asmr-wheel.mp3',
     quote: 'Жарыма сыйлық сертификатын алдым, қорабы мен безендірілуі өте сапалы екен.',
     instagram: '@timur_kz',
     phone: '+7 (775) 320-19-44',
@@ -431,7 +445,7 @@ const REVIEW_ITEMS: readonly ReviewItem[] = [
     id: 'whatsapp-3',
     kind: 'whatsapp',
     author: 'Жансая',
-    avatar: '/media/reviews/avatar-aruzhan.webp',
+    avatar: '/media/reviews-avatar-aruzhan.webp',
     quote: 'Дайын глазурьмен күйдірілген құмырамды бүгін алдым, дәл өзім қалағандай түс шығыпты! Алғысым шексіз!',
     time: '06:48 PM',
     instagram: '@zhansaya_art',
@@ -496,28 +510,28 @@ export const SITE_CONFIG = {
     {
       id: 'main-hall',
       label: 'Негізгі Зал',
-      video: '/media/hero/pottery-wheel.mp4',
-      panorama360: '/media/hero/studio-360.webp',
+      video: '/media/hero-pottery-wheel.mp4',
+      panorama360: '/media/hero-studio-360.webp',
     },
     {
       id: 'private-room',
       label: 'Жеке бөлме',
-      video: '/media/hero/private-room.mp4',
-      panorama360: '/media/hero/studio-360.webp',
+      video: '/media/hero-private-room.mp4',
+      panorama360: '/media/hero-studio-360.webp',
     },
     {
       id: 'romantic-room',
       label: 'Романтикалық бөлме',
-      video: '/media/hero/romantic-room.mp4',
-      panorama360: '/media/hero/studio-360.webp',
+      video: '/media/hero-romantic-room.mp4',
+      panorama360: '/media/hero-studio-360.webp',
     },
   ] as const satisfies readonly HeroRoom[],
   audienceOptions: [
-    { id: 'couple', label: 'Жұбыммен', image: '/media/audience/couple.webp', targetSection: '#packages' },
-    { id: 'solo', label: 'Жалғыз', image: '/media/audience/solo.webp', targetSection: '#packages' },
-    { id: 'friends', label: 'Достармен', image: '/media/audience/friends.webp', targetSection: '#packages' },
-    { id: 'family', label: 'Отбасымен', image: '/media/audience/family.webp', targetSection: '#packages' },
-    { id: 'gift', label: 'Сыйлыққа', image: '/media/audience/gift.webp', targetSection: '#booking' },
+    { id: 'couple', label: 'Жұбыммен', image: '/media/audience-couple.webp', targetSection: '#packages' },
+    { id: 'solo', label: 'Жалғыз', image: '/media/audience-solo.webp', targetSection: '#packages' },
+    { id: 'friends', label: 'Достармен', image: '/media/audience-friends.webp', targetSection: '#packages' },
+    { id: 'family', label: 'Отбасымен', image: '/media/audience-family.webp', targetSection: '#packages' },
+    { id: 'gift', label: 'Сыйлыққа', image: '/media/audience-gift.webp', targetSection: '#booking' },
   ] as const satisfies readonly AudienceOption[],
   packages: {
     couple: {
@@ -528,7 +542,7 @@ export const SITE_CONFIG = {
           id: 'couple-standard',
           label: 'Стандарт',
           price: 25_000,
-          video: '/media/hero/pottery-wheel.mp4',
+          video: '/media/hero-pottery-wheel.mp4',
           duration: '90 мин',
           guests: '2 адам',
           features: [
@@ -542,7 +556,7 @@ export const SITE_CONFIG = {
           id: 'couple-vip',
           label: 'VIP',
           price: 35_000,
-          video: '/media/hero/private-room.mp4',
+          video: '/media/hero-private-room.mp4',
           duration: '120 мин',
           guests: '2 адам',
           features: [
@@ -556,7 +570,7 @@ export const SITE_CONFIG = {
           id: 'couple-private',
           label: 'Жеке бөлме',
           price: 40_000,
-          video: '/media/hero/private-room.mp4',
+          video: '/media/hero-private-room.mp4',
           duration: '120 мин',
           guests: '2 адам',
           features: [
@@ -570,7 +584,7 @@ export const SITE_CONFIG = {
           id: 'couple-romantic',
           label: 'Романтикалық кеш',
           price: 45_000,
-          video: '/media/hero/romantic-room.mp4',
+          video: '/media/hero-romantic-room.mp4',
           duration: '150 мин',
           guests: '2 адам',
           features: [
@@ -590,7 +604,7 @@ export const SITE_CONFIG = {
           id: 'solo-standard',
           label: 'Стандарт',
           price: 15_000,
-          video: '/media/hero/pottery-wheel.mp4',
+          video: '/media/hero-pottery-wheel.mp4',
           duration: '90 мин',
           guests: '1 адам',
           features: [
@@ -604,7 +618,7 @@ export const SITE_CONFIG = {
           id: 'solo-master',
           label: 'Шебермен жеке',
           price: 22_000,
-          video: '/media/hero/private-room.mp4',
+          video: '/media/hero-private-room.mp4',
           duration: '120 мин',
           guests: '1 адам',
           features: [
@@ -617,7 +631,7 @@ export const SITE_CONFIG = {
           id: 'solo-vip',
           label: 'VIP сеанс',
           price: 28_000,
-          video: '/media/hero/romantic-room.mp4',
+          video: '/media/hero-romantic-room.mp4',
           duration: '150 мин',
           guests: '1 адам',
           features: [
@@ -637,7 +651,7 @@ export const SITE_CONFIG = {
           id: 'friends-standard',
           label: 'Стандарт',
           price: 12_000,
-          video: '/media/hero/pottery-wheel.mp4',
+          video: '/media/hero-pottery-wheel.mp4',
           duration: '90 мин',
           guests: '1 адамнан (3+)',
           features: [
@@ -650,7 +664,7 @@ export const SITE_CONFIG = {
           id: 'friends-party',
           label: 'Кешкі жиын',
           price: 18_000,
-          video: '/media/hero/private-room.mp4',
+          video: '/media/hero-private-room.mp4',
           duration: '120 мин',
           guests: '1 адамнан (3+)',
           features: [
@@ -663,7 +677,7 @@ export const SITE_CONFIG = {
           id: 'friends-private',
           label: 'Жеке бөлме',
           price: 25_000,
-          video: '/media/hero/romantic-room.mp4',
+          video: '/media/hero-romantic-room.mp4',
           duration: '150 мин',
           guests: '1 адамнан (4+)',
           features: [
@@ -682,7 +696,7 @@ export const SITE_CONFIG = {
           id: 'family-standard',
           label: 'Стандарт',
           price: 30_000,
-          video: '/media/hero/pottery-wheel.mp4',
+          video: '/media/hero-pottery-wheel.mp4',
           duration: '90 мин',
           guests: '3–4 адам',
           features: [
@@ -695,7 +709,7 @@ export const SITE_CONFIG = {
           id: 'family-private',
           label: 'Жеке бөлме',
           price: 38_000,
-          video: '/media/hero/private-room.mp4',
+          video: '/media/hero-private-room.mp4',
           duration: '120 мин',
           guests: '3–5 адам',
           features: [
@@ -708,7 +722,7 @@ export const SITE_CONFIG = {
           id: 'family-vip',
           label: 'VIP отбасылық',
           price: 48_000,
-          video: '/media/hero/romantic-room.mp4',
+          video: '/media/hero-romantic-room.mp4',
           duration: '150 мин',
           guests: '4–6 адам',
           features: [
@@ -728,7 +742,7 @@ export const SITE_CONFIG = {
           id: 'gift-solo',
           label: 'Жеке сертификат',
           price: 15_000,
-          video: '/media/hero/pottery-wheel.mp4',
+          video: '/media/hero-pottery-wheel.mp4',
           duration: '6 ай жарамды',
           guests: '1 адам',
           features: [
@@ -741,7 +755,7 @@ export const SITE_CONFIG = {
           id: 'gift-couple',
           label: 'Жұптық сертификат',
           price: 25_000,
-          video: '/media/hero/romantic-room.mp4',
+          video: '/media/hero-romantic-room.mp4',
           duration: '6 ай жарамды',
           guests: '2 адам',
           features: [
@@ -754,7 +768,7 @@ export const SITE_CONFIG = {
           id: 'gift-family',
           label: 'Отбасылық сертификат',
           price: 30_000,
-          video: '/media/hero/private-room.mp4',
+          video: '/media/hero-private-room.mp4',
           duration: '6 ай жарамды',
           guests: '3–4 адам',
           features: [
@@ -767,7 +781,7 @@ export const SITE_CONFIG = {
           id: 'gift-vip',
           label: 'VIP сертификат',
           price: 45_000,
-          video: '/media/hero/romantic-room.mp4',
+          video: '/media/hero-romantic-room.mp4',
           duration: '6 ай жарамды',
           guests: '2 адам',
           features: [
@@ -787,25 +801,106 @@ export const SITE_CONFIG = {
   whyUs: {
     eyebrow: 'НЕГЕ DALACRAFTS?',
     heading: 'Қаланың қарбаласынан 2 сағатқа үзіліс алыңыз.',
-    background: '/media/gallery/shelf-overview.webp',
-    audio: '/media/hero/asmr-wheel.mp3',
+    background: '/media/gallery-shelf-overview.webp',
+    audio: '/media/hero-asmr-wheel.mp3',
     audioDuration: '0:25',
     pillars: WHY_PILLARS,
   },
   booking: {
-    background: '/media/reviews/bg-workshop.webp',
+    background: '/media/reviews-bg-workshop.webp',
   },
   galleryClusters: GALLERY_CLUSTERS,
   reviews: {
-    background: '/media/reviews/bg-workshop.webp',
+    background: '/media/reviews-bg-workshop.webp',
     items: REVIEW_ITEMS,
     socialCards: SOCIAL_TRUST_CARDS,
   },
   timeSlots: ['12:00', '14:00', '16:30', '19:30'] as const satisfies readonly TimeSlot[],
   media: {
     hero: {
-      poster: '/media/hero/pottery-wheel-poster.webp',
-      asmrAudio: '/media/hero/asmr-wheel.mp3',
+      poster: '/media/hero-pottery-wheel-poster.webp',
+      asmrAudio: '/media/hero-asmr-wheel.mp3',
     },
   },
 } as const
+
+export interface MutablePackageTariff {
+  id: string
+  label: string
+  price: number
+  video: string
+  duration: string
+  guests: string
+  features: TariffFeature[]
+}
+
+export interface MutablePackageGroup {
+  id: PackageId
+  label: string
+  tariffs: [MutablePackageTariff, ...MutablePackageTariff[]]
+}
+
+export interface MutableGalleryCluster {
+  id: string
+  layout: GalleryClusterLayout
+  tiles: [GalleryTile, GalleryTile, GalleryTile]
+}
+
+export interface MutableAudioReviewItem extends Omit<AudioReviewItem, 'waveform'> {
+  waveform: number[]
+}
+
+export type MutableReviewItem =
+  | VideoReviewItem
+  | MutableAudioReviewItem
+  | WhatsAppReviewItem
+  | TwoGisReviewItem
+
+export interface SiteConfig {
+  brand: {
+    name: string
+    address: string
+    parkingNote: string
+    copyrightYear: number
+  }
+  contacts: {
+    whatsappPhone: string
+    instagramUrl: string
+    tiktokUrl: string
+    kaspiQrUrl: string
+    kaspiQrImage: string
+    workingHours: string
+  }
+  heroRooms: [HeroRoom, ...HeroRoom[]]
+  audienceOptions: AudienceOption[]
+  packages: Record<PackageId, MutablePackageGroup>
+  addons: Record<BookingAddonId, BookingAddon>
+  whyUs: {
+    eyebrow: string
+    heading: string
+    background: string
+    audio: string
+    audioDuration: string
+    pillars: [WhyPillarItem, ...WhyPillarItem[]]
+  }
+  booking: {
+    background: string
+  }
+  galleryClusters: MutableGalleryCluster[]
+  reviews: {
+    background: string
+    items: MutableReviewItem[]
+    socialCards: SocialTrustCard[]
+  }
+  timeSlots: [TimeSlot, ...TimeSlot[]]
+  media: {
+    hero: {
+      poster: string
+      asmrAudio: string
+    }
+  }
+}
+
+export function cloneSiteConfig(source: typeof SITE_CONFIG | SiteConfig): SiteConfig {
+  return JSON.parse(JSON.stringify(source)) as SiteConfig
+}

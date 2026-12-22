@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import {
-  SITE_CONFIG,
-  type GalleryClusterLayout,
-  type GalleryTileSpan,
+import type {
+  GalleryClusterLayout,
+  GalleryTileSpan,
 } from '~/data/siteConfig'
+
+const { config: siteConfig } = useSiteConfig()
 
 const CLUSTER_LAYOUT_CLASSES: Record<GalleryClusterLayout, string> = {
   'portrait-left': 'w-[420px] grid-cols-[1.15fr_1fr] grid-rows-2 sm:w-[540px] lg:w-[660px]',
@@ -93,7 +94,14 @@ function stopLoop() {
 }
 
 function shouldAutoGlide(): boolean {
-  return isInView && !reducedMotion && !isHovered && !isDragging.value && !isTouching
+  return (
+    siteConfig.value.galleryClusters.length > 0 &&
+    isInView &&
+    !reducedMotion &&
+    !isHovered &&
+    !isDragging.value &&
+    !isTouching
+  )
 }
 
 function tick(now: number) {
@@ -297,6 +305,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section
+    v-if="siteConfig.galleryClusters.length > 0"
     id="gallery"
     ref="sectionRef"
     aria-label="Галерея"
@@ -335,7 +344,7 @@ onBeforeUnmount(() => {
           class="flex shrink-0 gap-[2px]"
         >
           <div
-            v-for="cluster in SITE_CONFIG.galleryClusters"
+            v-for="cluster in siteConfig.galleryClusters"
             :key="`${cluster.id}-${copyIndex}`"
             class="grid h-[420px] shrink-0 gap-[2px] sm:h-[520px] lg:h-[600px]"
             :class="CLUSTER_LAYOUT_CLASSES[cluster.layout]"

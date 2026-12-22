@@ -5,11 +5,12 @@ import { A11y, EffectCoverflow, Keyboard } from 'swiper/modules'
 import type { Swiper as SwiperClass } from 'swiper/types'
 import 'swiper/css'
 import 'swiper/css/effect-coverflow'
-import {
-  SITE_CONFIG,
-  type AudioReviewItem,
-  type VideoReviewItem,
+import type {
+  AudioReviewItem,
+  VideoReviewItem,
 } from '~/data/siteConfig'
+
+const { config: siteConfig } = useSiteConfig()
 
 const REVIEWS_MEDIA_ID = 'reviews-section'
 const swiperModules = [EffectCoverflow, A11y, Keyboard]
@@ -23,12 +24,13 @@ const coverflowEffect = {
   slideShadows: false,
 }
 
-const reviews = SITE_CONFIG.reviews.items
-const initialSlideIndex = Math.max(0, Math.floor(reviews.length / 2) - 1)
+const reviews = computed(() => siteConfig.value.reviews.items)
+const initialSlideIndex = computed(() => Math.max(0, Math.floor(reviews.value.length / 2) - 1))
+const swiperKey = computed(() => reviews.value.map((item) => item.id).join('|'))
 
 const { register, activate, deactivate } = useMediaController()
 
-const activeIndex = ref(initialSlideIndex)
+const activeIndex = ref(initialSlideIndex.value)
 const reducedMotion = ref(false)
 const playingReviewId = ref<string | null>(null)
 const audioProgress = ref(0)
@@ -43,9 +45,15 @@ let playbackToken = 0
 let isSliderDragging = false
 let isSliderTransitioning = false
 
-const hasMultipleSlides = reviews.length > 1
+const hasMultipleSlides = computed(() => reviews.value.length > 1)
 const isFirstSlide = computed(() => activeIndex.value <= 0)
-const isLastSlide = computed(() => activeIndex.value >= reviews.length - 1)
+const isLastSlide = computed(() => activeIndex.value >= reviews.value.length - 1)
+
+watch(swiperKey, () => {
+  stopReviewPlayback()
+  if (reviews.value.length === 0) swiperInstance = null
+  activeIndex.value = reviews.value.length === 0 ? 0 : initialSlideIndex.value
+})
 
 function setVideoRef(id: string, el: Element | ComponentPublicInstance | null) {
   if (el instanceof HTMLVideoElement) {
@@ -294,7 +302,7 @@ function onSwiper(instance: SwiperClass) {
 
 function onSlideChange(instance: SwiperClass) {
   activeIndex.value = instance.activeIndex
-  const currentId = reviews[instance.activeIndex]?.id
+  const currentId = reviews.value[instance.activeIndex]?.id
   if (playingReviewId.value && currentId !== playingReviewId.value) {
     stopReviewPlayback()
   }
@@ -363,7 +371,7 @@ onBeforeUnmount(() => {
   >
     <!-- Crisp moody pottery workshop shelves background -->
     <img
-      :src="SITE_CONFIG.reviews.background"
+      :src="siteConfig.reviews.background"
       alt=""
       aria-hidden="true"
       loading="lazy"
@@ -377,8 +385,12 @@ onBeforeUnmount(() => {
 
     <div class="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
       <!-- 5-Card 3D Perspective Carousel Stage -->
-      <div class="relative isolate mx-auto max-w-[1320px] xl:px-14">
+      <div
+        v-if="reviews.length > 0"
+        class="relative isolate mx-auto max-w-[1320px] xl:px-14"
+      >
         <Swiper
+          :key="swiperKey"
           :modules="swiperModules"
           effect="coverflow"
           :coverflow-effect="coverflowEffect"
@@ -741,7 +753,7 @@ onBeforeUnmount(() => {
       <div class="mx-auto mt-10 flex max-w-[1320px] flex-wrap items-stretch justify-center gap-3 sm:mt-12 xl:flex-nowrap">
         <component
           :is="card.href ? 'a' : 'div'"
-          v-for="card in SITE_CONFIG.reviews.socialCards"
+          v-for="card in siteConfig.reviews.socialCards"
           :key="card.id"
           :href="card.href"
           :target="card.href ? '_blank' : undefined"

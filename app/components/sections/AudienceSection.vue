@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { SITE_CONFIG, type AudienceOption } from '~/data/siteConfig'
+import type { AudienceOption } from '~/data/siteConfig'
 
+const { config: siteConfig } = useSiteConfig()
 const { state, selectAudience } = useBookingState()
 
 const sectionRef = ref<HTMLElement | null>(null)
@@ -63,7 +64,7 @@ onBeforeUnmount(() => {
     <div class="relative z-10 mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12">
       <div class="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-5 lg:gap-6">
         <div
-          v-for="(item, idx) in SITE_CONFIG.audienceOptions"
+          v-for="(item, idx) in siteConfig.audienceOptions"
           :key="item.id"
           :style="{ transitionDelay: `${idx * 85}ms` }"
           class="transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] last:col-span-2 last:mx-auto last:w-[calc(50%-0.5rem)] sm:last:w-[calc(50%-0.625rem)] lg:last:col-span-1 lg:last:w-full"
