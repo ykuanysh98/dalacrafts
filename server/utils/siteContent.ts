@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { isSafeMediaFilename, normalizeLegacyMediaPath } from './mediaLibrary'
+import { assertLocalWritable, isSafeMediaFilename, normalizeLegacyMediaPath } from './mediaLibrary'
 import {
   ADDON_IDS,
   AUDIENCE_IDS,
@@ -51,7 +51,7 @@ export type ValidationResult =
 function getContentFilePath(): string {
   const configured = process.env.CONTENT_FILE_PATH?.trim()
   if (configured) return path.resolve(configured)
-  return path.resolve(process.cwd(), '.data/site-content.json')
+  return path.resolve(process.cwd(), 'data/site-content.json')
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -498,6 +498,23 @@ export function validateSiteContent(
   }
 }
 
+async function readBundledSiteContent(): Promise<SiteConfig> {
+  try {
+    const bundled = await useStorage('assets:site-content').getItem('site-content.json')
+    if (bundled == null) return cloneSiteConfig(SITE_CONFIG)
+    const parsed: unknown = typeof bundled === 'string' ? JSON.parse(bundled) : bundled
+    const validated = validateSiteContent(parsed, { migrateLegacyMedia: true })
+    if (!validated.ok) {
+      console.error('[siteContent] Invalid bundled content, falling back to defaults:', validated.error)
+      return cloneSiteConfig(SITE_CONFIG)
+    }
+    return validated.data
+  } catch (err) {
+    console.error('[siteContent] Failed to read bundled content, falling back to defaults:', err)
+    return cloneSiteConfig(SITE_CONFIG)
+  }
+}
+
 export async function readSiteContent(): Promise<SiteConfig> {
   const filePath = getContentFilePath()
   let raw: string
@@ -505,10 +522,10 @@ export async function readSiteContent(): Promise<SiteConfig> {
     raw = await readFile(filePath, 'utf8')
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
-      return cloneSiteConfig(SITE_CONFIG)
+      return await readBundledSiteContent()
     }
     console.error('[siteContent] Failed to read content file:', err)
-    return cloneSiteConfig(SITE_CONFIG)
+    return await readBundledSiteContent()
   }
 
   try {
@@ -526,6 +543,7 @@ export async function readSiteContent(): Promise<SiteConfig> {
 }
 
 export async function writeSiteContent(data: SiteConfig): Promise<void> {
+  assertLocalWritable()
   const filePath = getContentFilePath()
   const dir = path.dirname(filePath)
   await mkdir(dir, { recursive: true })
@@ -540,9 +558,8 @@ export async function writeSiteContent(data: SiteConfig): Promise<void> {
 }
 
 export async function resetSiteContent(): Promise<SiteConfig> {
-  const filePath = getContentFilePath()
-  await unlink(filePath).catch((err: NodeJS.ErrnoException) => {
-    if (err.code !== 'ENOENT') throw err
-  })
-  return cloneSiteConfig(SITE_CONFIG)
+  assertLocalWritable()
+  const defaults = cloneSiteConfig(SITE_CONFIG)
+  await writeSiteContent(defaults)
+  return defaults
 }

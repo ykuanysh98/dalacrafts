@@ -3,6 +3,7 @@ import { cloneSiteConfig, SITE_CONFIG } from '../../../app/data/siteConfig'
 import { requireAdminAuth } from '../../utils/adminAuth'
 import {
   assertLibraryFilesExist,
+  assertLocalWritable,
   collectSelectedMediaNames,
   copySelectedToPublic,
   pruneUnselectedPublic,
@@ -11,6 +12,7 @@ import { resetSiteContent } from '../../utils/siteContent'
 
 export default defineEventHandler(async (event) => {
   requireAdminAuth(event)
+  assertLocalWritable()
   const defaults = cloneSiteConfig(SITE_CONFIG)
   try {
     await assertLibraryFilesExist(collectSelectedMediaNames(defaults))

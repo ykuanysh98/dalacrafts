@@ -1,7 +1,15 @@
 /// <reference path="./server/types/node-builtins.d.ts" />
 import { rmSync } from 'node:fs'
 import path from 'node:path'
+import type { NitroConfig } from 'nitropack/types'
 import tailwindcss from '@tailwindcss/vite'
+
+const nitroServerAssets: NonNullable<NitroConfig['serverAssets']> = [
+  { baseName: 'site-content', dir: path.resolve(process.cwd(), 'data') },
+]
+const nitroConfig = {
+  serverAssets: nitroServerAssets,
+} as NonNullable<Parameters<typeof defineNuxtConfig>[0]['nitro']>
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-15',
@@ -12,6 +20,8 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()],
   },
+
+  nitro: nitroConfig,
 
   hooks: {
     'nitro:build:public-assets'(nitro) {
