@@ -15,8 +15,15 @@ export default defineNuxtConfig({
 
   hooks: {
     'nitro:build:public-assets'(nitro) {
-      // Remove copied public/media from build output so all /media/:name requests
-      // pass through server/routes/media/[name].get.ts (enforcing live selected-only access).
+      // Keep static public/media on Vercel so CDN serves media directly without serverless
+      // filesystem/size limits; on Node servers, strip build copy so /media/:name reads live public/media/.
+      const preset = String(nitro.options.preset ?? '')
+      const isVercel =
+        process.env.VERCEL === '1' ||
+        process.env.VERCEL === 'true' ||
+        preset === 'vercel' ||
+        preset.startsWith('vercel-')
+      if (isVercel) return
       rmSync(path.resolve(nitro.options.output.publicDir, 'media'), { recursive: true, force: true })
     },
   },
