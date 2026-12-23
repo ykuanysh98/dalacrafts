@@ -510,13 +510,13 @@ export const SITE_CONFIG = {
     {
       id: 'main-hall',
       label: 'Негізгі Зал',
-      video: '/media/hero-pottery-wheel.mp4',
-      panorama360: '/media/hero-studio-360.webp',
+      video: '/media/img_2932.mov',
+      panorama360: '/media/img_2924.webp',
     },
     {
       id: 'private-room',
       label: 'Жеке бөлме',
-      video: '/media/hero-private-room.mp4',
+      video: '/media/img_2933.mov',
       panorama360: '/media/hero-studio-360.webp',
     },
     {
@@ -542,7 +542,7 @@ export const SITE_CONFIG = {
           id: 'couple-standard',
           label: 'Стандарт',
           price: 25_000,
-          video: '/media/hero-pottery-wheel.mp4',
+          video: '/media/img_0288.mov',
           duration: '90 мин',
           guests: '2 адам',
           features: [
@@ -604,7 +604,7 @@ export const SITE_CONFIG = {
           id: 'solo-standard',
           label: 'Стандарт',
           price: 15_000,
-          video: '/media/hero-pottery-wheel.mp4',
+          video: '/media/media-mxyoeui9.mp4',
           duration: '90 мин',
           guests: '1 адам',
           features: [
@@ -651,7 +651,7 @@ export const SITE_CONFIG = {
           id: 'friends-standard',
           label: 'Стандарт',
           price: 12_000,
-          video: '/media/hero-pottery-wheel.mp4',
+          video: '/media/img-8582_3td6hgp5.mp4',
           duration: '90 мин',
           guests: '1 адамнан (3+)',
           features: [
@@ -696,7 +696,7 @@ export const SITE_CONFIG = {
           id: 'family-standard',
           label: 'Стандарт',
           price: 30_000,
-          video: '/media/hero-pottery-wheel.mp4',
+          video: '/media/aqn-fzgx_c_l-lgtby_seyrqd9axtmverysrp78yymnoo-pbp86pkewdyaoelgteopxp1dntc6gtfycu.mp4',
           duration: '90 мин',
           guests: '3–4 адам',
           features: [
