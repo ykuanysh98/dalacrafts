@@ -22,11 +22,11 @@ export function extractLocalMediaName(value: string | undefined): string | null 
   return name
 }
 
-export function resolveMediaPreviewUrl(value: string | undefined): string {
+export function resolveMediaPreviewUrl(value: string | undefined, readonly = false): string {
   const trimmed = value?.trim() ?? ''
   if (!trimmed) return ''
   const name = extractLocalMediaName(trimmed)
-  if (name) return `/api/admin/media/${encodeURIComponent(name)}`
+  if (name) return readonly ? `/media/${encodeURIComponent(name)}` : `/api/admin/media/${encodeURIComponent(name)}`
   return trimmed
 }
 
@@ -88,6 +88,7 @@ export function useMediaLibrary() {
   const loading = useState<boolean>('admin-media-loading', () => false)
   const uploading = useState<boolean>('admin-media-uploading', () => false)
   const draftUsedNames = useState<string[]>('admin-media-draft-used', () => [])
+  const readonlyMode = useState<boolean>('admin-media-readonly', () => false)
 
   async function fetchLibrary() {
     loading.value = true
@@ -100,6 +101,9 @@ export function useMediaLibrary() {
   }
 
   async function uploadFile(file: File): Promise<MediaLibraryItem> {
+    if (readonlyMode.value) {
+      throw new Error('Vercel-де тек оқу режимі белсенді. Файлды локалды /admin панелінде жүктеңіз.')
+    }
     uploading.value = true
     try {
       const formData = new FormData()
@@ -116,6 +120,9 @@ export function useMediaLibrary() {
   }
 
   async function deleteFile(name: string) {
+    if (readonlyMode.value) {
+      throw new Error('Vercel-де тек оқу режимі белсенді. Файлды локалды /admin панелінде өшіріңіз.')
+    }
     await $fetch(`/api/admin/media/${encodeURIComponent(name)}`, {
       method: 'DELETE',
     })
@@ -126,15 +133,21 @@ export function useMediaLibrary() {
     draftUsedNames.value = names
   }
 
+  function setReadonlyMode(value: boolean) {
+    readonlyMode.value = value
+  }
+
   return {
     items,
     loading,
     uploading,
     draftUsedNames,
+    readonlyMode,
     fetchLibrary,
     uploadFile,
     deleteFile,
     setDraftUsedNames,
+    setReadonlyMode,
   }
 }
 

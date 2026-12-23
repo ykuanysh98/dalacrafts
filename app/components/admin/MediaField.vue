@@ -23,6 +23,7 @@ const {
   loading,
   uploading,
   draftUsedNames,
+  readonlyMode,
   fetchLibrary,
   uploadFile,
   deleteFile,
@@ -52,7 +53,7 @@ const KIND_LABELS: Record<'all' | MediaKind, string> = {
   audio: 'Аудио',
 }
 
-const previewUrl = computed(() => resolveMediaPreviewUrl(model.value))
+const previewUrl = computed(() => resolveMediaPreviewUrl(model.value, readonlyMode.value))
 const localName = computed(() => extractLocalMediaName(model.value))
 const isExternalUrl = computed(() => Boolean(model.value.trim()) && !localName.value)
 const displayName = computed(() => {
@@ -83,7 +84,7 @@ function getErrorMessage(err: unknown, fallback: string): string {
 }
 
 function isItemLocked(item: MediaLibraryItem): boolean {
-  return item.used || draftUsedSet.value.has(item.name)
+  return readonlyMode.value || item.used || draftUsedSet.value.has(item.name)
 }
 
 function openPicker() {
@@ -135,7 +136,7 @@ function applyExternalUrl() {
 }
 
 async function handleUploadFile(file: File | undefined, inModal: boolean) {
-  if (!file) return
+  if (!file || readonlyMode.value) return
   if (inModal) modalError.value = ''
   else inlineError.value = ''
   try {
@@ -156,8 +157,13 @@ function onFileChange(event: Event, inModal: boolean) {
   void handleUploadFile(file, inModal)
 }
 
+function onDragOver() {
+  if (!readonlyMode.value) isDraggingOver.value = true
+}
+
 function onDrop(event: DragEvent) {
   isDraggingOver.value = false
+  if (readonlyMode.value) return
   const file = event.dataTransfer?.files?.[0]
   void handleUploadFile(file, true)
 }
@@ -280,8 +286,8 @@ onBeforeUnmount(() => {
           </button>
           <button
             type="button"
-            :disabled="uploading"
-            class="cursor-pointer rounded-lg border border-white/20 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-ivory transition hover:border-white/40 disabled:opacity-45"
+            :disabled="uploading || readonlyMode"
+            class="cursor-pointer rounded-lg border border-white/20 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-ivory transition hover:border-white/40 disabled:cursor-not-allowed disabled:opacity-45"
             @click="quickFileInputRef?.click()"
           >
             {{ uploading ? 'Жүктелуде…' : 'Жүктеу' }}
@@ -378,17 +384,23 @@ onBeforeUnmount(() => {
                   ? 'border-gold bg-gold/10 text-white'
                   : 'border-white/20 bg-espresso/45 text-ivory-muted'
               "
-              @dragover.prevent="isDraggingOver = true"
+              @dragover.prevent="onDragOver"
               @dragleave.prevent="isDraggingOver = false"
               @drop.prevent="onDrop"
             >
               <span>
-                {{ uploading ? 'Файл жүктелуде…' : 'Жаңа файлды осы жерге сүйреңіз немесе таңдаңыз (макс. 50 МБ, SVG жоқ).' }}
+                {{
+                  readonlyMode
+                    ? 'Прод (Vercel) тек оқу режимінде — жаңа файлды локалды /admin панелінен жүктеңіз.'
+                    : uploading
+                      ? 'Файл жүктелуде…'
+                      : 'Жаңа файлды осы жерге сүйреңіз немесе таңдаңыз (макс. 50 МБ, SVG жоқ).'
+                }}
               </span>
               <button
                 type="button"
-                :disabled="uploading"
-                class="cursor-pointer rounded-xl bg-terracotta px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-terracotta-deep disabled:opacity-45"
+                :disabled="uploading || readonlyMode"
+                class="cursor-pointer rounded-xl bg-terracotta px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-terracotta-deep disabled:cursor-not-allowed disabled:opacity-45"
                 @click="modalFileInputRef?.click()"
               >
                 + Файл жүктеу
@@ -506,7 +518,13 @@ onBeforeUnmount(() => {
                     <button
                       type="button"
                       :disabled="isItemLocked(item)"
-                      :title="isItemLocked(item) ? 'Қолданылудағы файлды өшіруге болмайды' : 'Кітапханадан өшіру'"
+                      :title="
+                        readonlyMode
+                          ? 'Продта өшіру өшірулі (локалды /admin панелін қолданыңыз)'
+                          : isItemLocked(item)
+                            ? 'Қолданылудағы файлды өшіруге болмайды'
+                            : 'Кітапханадан өшіру'
+                      "
                       class="cursor-pointer rounded-md border border-red-400/25 px-1.5 py-0.5 text-[10px] text-red-200 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-30"
                       @click.stop="handleDelete(item)"
                     >

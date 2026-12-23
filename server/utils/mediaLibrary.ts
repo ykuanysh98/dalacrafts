@@ -48,6 +48,20 @@ const FTYP_BRANDS_BY_EXT: Record<string, readonly string[]> = {
   '.m4a': ['M4A ', 'M4B '],
 }
 
+export function isVercelReadonly(): boolean {
+  return process.env.VERCEL === '1' || process.env.VERCEL === 'true'
+}
+
+export function assertLocalWritable(): void {
+  if (isVercelReadonly()) {
+    throw createError({
+      statusCode: 503,
+      statusMessage: 'Service Unavailable',
+      message: 'Vercel-де тек оқу режимі белсенді. Өзгерістерді локалды /admin панелінде сақтап, Git арқылы деплой жасаңыз.',
+    })
+  }
+}
+
 export function getMediaLibraryDir(): string {
   const configured = process.env.MEDIA_LIBRARY_DIR?.trim()
   if (configured) return path.resolve(configured)
@@ -262,6 +276,7 @@ export async function assertLibraryFilesExist(names: Iterable<string>): Promise<
 }
 
 export async function copySelectedToPublic(config: SiteConfig): Promise<void> {
+  assertLocalWritable()
   const libDir = getMediaLibraryDir()
   const pubDir = getPublicMediaDir()
   await mkdir(pubDir, { recursive: true })
@@ -295,6 +310,7 @@ export async function copySelectedToPublic(config: SiteConfig): Promise<void> {
 }
 
 export async function pruneUnselectedPublic(config: SiteConfig): Promise<void> {
+  assertLocalWritable()
   const pubDir = getPublicMediaDir()
   await mkdir(pubDir, { recursive: true })
   const selected = collectSelectedMediaNames(config)
@@ -315,6 +331,7 @@ export async function pruneUnselectedPublic(config: SiteConfig): Promise<void> {
 }
 
 export async function listLibraryMedia(usedNames: Set<string>): Promise<MediaLibraryItem[]> {
+  if (isVercelReadonly()) return []
   const libDir = getMediaLibraryDir()
   await mkdir(libDir, { recursive: true })
   const entries = await readdir(libDir)
@@ -342,6 +359,7 @@ export async function listLibraryMedia(usedNames: Set<string>): Promise<MediaLib
 }
 
 export async function saveUploadedMedia(originalName: string, data: Uint8Array): Promise<MediaLibraryItem> {
+  assertLocalWritable()
   if (data.byteLength === 0) {
     throw createError({
       statusCode: 400,
@@ -416,6 +434,7 @@ export async function saveUploadedMedia(originalName: string, data: Uint8Array):
 }
 
 export async function deleteLibraryMediaFile(filename: string, usedNames: Set<string>): Promise<void> {
+  assertLocalWritable()
   const libPath = resolveSafeFilePath(getMediaLibraryDir(), filename)
   if (!libPath) {
     throw createError({

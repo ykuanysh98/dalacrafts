@@ -40,7 +40,7 @@ const TABS: readonly { id: AdminTabId; label: string }[] = [
 ]
 
 const { setConfig } = useSiteConfig()
-const { fetchLibrary, setDraftUsedNames } = useMediaLibrary()
+const { readonlyMode, fetchLibrary, setDraftUsedNames, setReadonlyMode } = useMediaLibrary()
 
 useSeoMeta({
   title: 'Админ панель — DALACRAFTS',
@@ -98,9 +98,10 @@ async function fetchLatestContent() {
 async function checkSession() {
   loadingSession.value = true
   try {
-    const res = await $fetch<{ configured: boolean; authenticated: boolean }>('/api/admin/session')
+    const res = await $fetch<{ configured: boolean; authenticated: boolean; readonly?: boolean }>('/api/admin/session')
     configured.value = res.configured
     authenticated.value = res.authenticated
+    setReadonlyMode(Boolean(res.readonly))
     if (res.authenticated) {
       await fetchLatestContent()
     }
@@ -150,7 +151,7 @@ async function logout() {
 }
 
 async function saveChanges() {
-  if (saving.value || !isDirty.value) return
+  if (readonlyMode.value || saving.value || !isDirty.value) return
   saving.value = true
   notice.value = null
   try {
@@ -174,7 +175,7 @@ async function saveChanges() {
 }
 
 async function resetDefaults() {
-  if (resetting.value) return
+  if (readonlyMode.value || resetting.value) return
   const ok = window.confirm('Барлық өзгерістерді өшіріп, әдепкі мәндерге қайтарғыңыз келе ме?')
   if (!ok) return
   resetting.value = true
@@ -247,7 +248,7 @@ function toNonNegativeNumber(value: string): number {
 }
 
 function onBeforeUnload(event: BeforeUnloadEvent) {
-  if (!authenticated.value || !isDirty.value) return
+  if (!authenticated.value || !isDirty.value || readonlyMode.value) return
   event.preventDefault()
   event.returnValue = ''
 }
@@ -362,15 +363,15 @@ onBeforeUnmount(() => {
             </NuxtLink>
             <button
               type="button"
-              :disabled="resetting || saving"
-              class="cursor-pointer rounded-xl border border-white/15 px-3 py-1.5 text-xs font-medium text-ivory-muted transition hover:border-amber-400/40 hover:text-amber-200 disabled:opacity-40"
+              :disabled="readonlyMode || resetting || saving"
+              class="cursor-pointer rounded-xl border border-white/15 px-3 py-1.5 text-xs font-medium text-ivory-muted transition hover:border-amber-400/40 hover:text-amber-200 disabled:cursor-not-allowed disabled:opacity-40"
               @click="resetDefaults"
             >
               {{ resetting ? 'Қайтарылуда…' : 'Әдепкіге қайтару' }}
             </button>
             <button
               type="button"
-              :disabled="!isDirty || saving"
+              :disabled="readonlyMode || !isDirty || saving"
               class="cursor-pointer rounded-xl bg-terracotta px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-terracotta-deep disabled:cursor-not-allowed disabled:opacity-40"
               @click="saveChanges"
             >
@@ -414,6 +415,13 @@ onBeforeUnmount(() => {
 
         <!-- Active Editor -->
         <main class="min-w-0 space-y-5 pb-12">
+          <div
+            v-if="readonlyMode"
+            class="rounded-2xl border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-100 sm:text-sm"
+          >
+            Прод ортасы (Vercel) тек оқу режимінде. Өзгерістерді локалды <code class="rounded bg-black/30 px-1.5 py-0.5 font-mono">/admin</code> панелінде сақтап, Git арқылы деплой жасаңыз.
+          </div>
+
           <div
             v-if="notice"
             class="flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-xs sm:text-sm"
