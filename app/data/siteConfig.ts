@@ -510,13 +510,13 @@ export const SITE_CONFIG = {
     {
       id: 'main-hall',
       label: 'Негізгі Зал',
-      video: '/media/img_2932.mov',
+      video: '/media/img_2932.mp4',
       panorama360: '/media/img_2924.webp',
     },
     {
       id: 'private-room',
       label: 'Жеке бөлме',
-      video: '/media/img_2933.mov',
+      video: '/media/img_2933.mp4',
       panorama360: '/media/hero-studio-360.webp',
     },
     {
@@ -542,7 +542,7 @@ export const SITE_CONFIG = {
           id: 'couple-standard',
           label: 'Стандарт',
           price: 25_000,
-          video: '/media/img_0288.mov',
+          video: '/media/img_0288.mp4',
           duration: '90 мин',
           guests: '2 адам',
           features: [
